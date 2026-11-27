@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>單元08 多項式的除法原理｜教學簡報</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+/* ================= 基本設定 ================= */
+*{box-sizing:border-box}
+:root{
+  --ink:#1e2235; --muted:#5d6380; --line:#d9dcea; --paper:#fffefb; --bg:#17152a;
+  --pur:#6a4bc4; --pur-d:#4b3396; --pur-s:#efeafd;
+  --teal:#1c86a3; --teal-s:#e3f3f7;
+  --grn:#2a9d5c; --grn-s:#e5f6ec;
+  --org:#e07b00; --key:#fff4e3; --key-b:#f2c88a; --mar:#8c4a60;
+  --red:#d6334a; --blue:#1f6fd1;
+}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;}
+button{font:inherit;cursor:pointer}
+kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:6px;background:#fff;color:#222;
+  font:700 14px/1.5 Consolas,"Courier New",monospace;text-align:center;box-shadow:0 2px 0 #8f8aa8;border:1px solid #cfcbe0}
+.katex{font-size:1.06em}
+.texfb{font-family:"Times New Roman",serif;font-style:italic}
+.texfb.disp{display:block;text-align:center;margin:.4em 0}
+
+/* ================= 版面骨架 ================= */
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#stage{position:relative;overflow:hidden;min-width:0;min-height:0;grid-row:1;grid-column:1}
+#deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%}
+.slide{position:absolute;inset:0;background:var(--paper);padding:24px 44px 26px;display:none;font-size:31px;line-height:1.42;overflow:hidden}
+.slide.active{display:block}
+.slide.in-f{animation:inF .5s ease both}
+.slide.in-b{animation:inB .5s ease both}
+@keyframes inF{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+.slide::after{content:attr(data-num);position:absolute;right:22px;bottom:12px;font-size:15px;color:#a7abc0;letter-spacing:.05em}
+.slide aside.notes{display:none}
+
+/* ================= 標題與文字 ================= */
+.sec{font-size:17px;color:var(--pur);letter-spacing:.06em;font-weight:700;display:flex;gap:10px;align-items:center;height:26px;white-space:nowrap}
+.sec::before{content:"";width:24px;height:6px;border-radius:3px;background:var(--pur);flex:none}
+.sec .katex{font-size:1em}
+.slide h2{font-size:39px;margin:2px 0 11px;line-height:1.3;font-weight:800;letter-spacing:.01em}
+.tag.key{background:var(--mar)}
+.tag{display:inline-block;font-size:24px;padding:2px 14px;border-radius:999px;color:#fff;background:var(--teal);margin-right:14px;vertical-align:middle;font-weight:700;position:relative;top:-4px;letter-spacing:.06em}
+p{margin:.26em 0}
+ul.dots{margin:.15em 0;padding-left:1.1em} ul.dots li{margin:.16em 0}
+.small{font-size:26px} .xs{font-size:22px} .big{font-size:37px} .muted{color:var(--muted)}
+.b{font-weight:800} .c-red{color:var(--red)} .c-blue{color:var(--blue)} .c-grn{color:var(--grn)} .c-pur{color:var(--pur)} .c-org{color:var(--org)} .c-teal{color:var(--teal)}
+.hl{background:linear-gradient(transparent 58%,#ffe48a 58%);padding:0 2px}
+.row{display:flex;gap:34px;align-items:flex-start}
+.row.mid{align-items:center}
+.grow{flex:1;min-width:0}
+.col{display:flex;flex-direction:column;gap:6px}
+.pa{flex:none;position:relative}
+.box{border-radius:14px;padding:9px 18px;margin:7px 0}
+.box.key{background:var(--key);border:2px solid var(--key-b);position:relative}
+.box.key .ktag{position:absolute;top:-17px;left:18px;background:var(--mar);color:#fff;font-size:21px;font-weight:800;padding:2px 14px;border-radius:999px;letter-spacing:.08em}
+.box.q{background:var(--teal-s);border:2px solid #bfe2ea}
+.box.pr{background:var(--grn-s);border:2px solid #bfe6cc}
+.box.pur{background:var(--pur-s);border:2px solid #d8cdfa}
+.box.ext{background:#e8f4fd;border:2px dashed #8ec3ea}
+.think{border-left:6px solid var(--org);background:#fff7ec;padding:6px 16px;border-radius:0 12px 12px 0;margin:6px 0}
+.eq{margin:4px 0}
+.der{display:grid;grid-template-columns:auto auto 1fr;column-gap:12px;row-gap:6px;align-items:center}
+.der>.l{text-align:right}
+/* 多步驟運算的骨架：一句白話（.small.say）＋ 縮排的算式塊（.mth） */
+.say{margin:6px 0 0}
+.mth{font-size:24px;margin:2px 0 0 18px}
+.mth.big{font-size:27px}
+
+/* 表格 */
+table.cmp{border-collapse:collapse;width:100%;font-size:26px}
+table.cmp td,table.cmp th{border:2px solid #b9c7e0;padding:6px 10px;text-align:center;vertical-align:middle}
+table.cmp th{background:#e9f1d8}
+
+/* ================= 逐步出現（fragment） ================= */
+.slide [data-step]{transition:opacity .5s ease,transform .5s ease}
+.slide [data-step]:not(.on){opacity:0;transform:translateY(16px);pointer-events:none}
+.slide [data-step].lft:not(.on){transform:translateX(-40px)}
+.slide svg [data-step]:not(.on){transform:none}
+.slide .gone{display:none!important}
+.stagger>*{animation:pop .55s ease both}
+.slide:not(.active) .stagger>*{animation:none}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ================= 圖形 ================= */
+.pw{position:relative;flex:none}
+.pw svg{display:block;overflow:hidden}
+.plot .num{fill:#555b73;font-family:"Times New Roman",serif}
+.plot .axl{font-style:italic;font-family:"Times New Roman",serif;font-size:24px;fill:#30344a}
+.plot .tx{font-family:"Times New Roman",serif;font-style:italic;font-size:23px}
+.pl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:24px;pointer-events:none;line-height:1.2}
+.pl[data-at=l]{transform:translate(0,-50%)} .pl[data-at=r]{transform:translate(-100%,-50%)}
+.pl[data-at=t]{transform:translate(-50%,0)} .pl[data-at=b]{transform:translate(-50%,-100%)}
+.pl[data-at=bl]{transform:translate(0,-100%)} .pl[data-at=br]{transform:translate(-100%,-100%)}
+.pl[data-at=tl]{transform:translate(0,0)} .pl[data-at=tr]{transform:translate(-100%,0)}
+.pl.bg{background:rgba(255,255,255,.88);padding:0 5px;border-radius:5px}
+.pl.tag2{background:#fff;border:2px solid currentColor;border-radius:8px;padding:1px 8px;font-size:22px;font-weight:700}
+.pw.dark .plot .axl,.pw.dark .plot .num{fill:#fff}
+.drag{cursor:grab}
+.drag:active{cursor:grabbing}
+.mini{display:inline-block}
+.ctrls{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sl{display:flex;align-items:center;gap:12px;font-size:27px}
+.sl .sl-n{font-family:"Times New Roman",serif;font-style:italic;font-size:30px;min-width:34px;text-align:right}
+.sl .sl-n.t{font-style:normal;font-family:inherit;font-size:22px;font-weight:700;color:var(--muted)}
+.cls4 td.hit{background:#fff3c4;box-shadow:inset 0 0 0 4px #f5b931}
+.cls4 td{transition:background .3s}
+.sl input{width:230px;accent-color:var(--pur);height:26px;cursor:pointer}
+.sl output{font-family:Consolas,monospace;font-weight:700;min-width:76px;color:var(--pur-d);font-variant-numeric:tabular-nums}
+.btn{border:2px solid var(--pur);background:#fff;color:var(--pur-d);border-radius:999px;padding:4px 16px;font-size:22px;font-weight:700}
+.btn:hover{background:var(--pur-s)}
+.btn.solid{background:var(--pur);color:#fff}
+.readout{font-size:26px;min-height:1.6em;font-variant-numeric:tabular-nums}
+
+/* ================= 封面 ================= */
+.slide.cover{background:radial-gradient(circle at 78% 30%,#8a6ae0 0,#5b3fb3 45%,#3c2a85 100%);color:#fff;padding:0}
+.cv-shape{position:absolute;opacity:.18;background:#fff}
+.cv-txt{position:absolute;left:72px;top:120px;width:620px}
+.cv-unit{display:inline-block;font-size:24px;font-weight:800;letter-spacing:.2em;padding:4px 18px;border-radius:999px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5)}
+.cover h1{font-size:75px;line-height:1.15;margin:24px 0 18px;font-weight:900;letter-spacing:.04em;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.cv-sub{font-size:28px;opacity:.92;letter-spacing:.06em}
+.cv-keys{margin-top:56px;font-size:19px;opacity:.9;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.cv-plot{position:absolute;right:40px;top:150px}
+.cover::after{color:rgba(255,255,255,.5)}
+
+/* 學習地圖 */
+.mapg{display:grid;grid-template-columns:1fr 1fr 1.45fr 1.2fr;gap:16px}
+.mapg2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:22px}
+.card{background:#fff;border:2px solid #e1dcf3;border-radius:16px;padding:12px 16px;box-shadow:0 4px 0 #e9e5f6;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 7px 0 #ddd5f5}
+.card .ct{font-size:21px;font-weight:800;color:var(--pur);letter-spacing:.06em}
+.card .cf{font-size:26px;margin:6px 0;min-height:44px}
+.card .cd{font-size:22px;color:var(--muted)}
+.card.b2{border-color:#cfe6ee;box-shadow:0 4px 0 #dcedf3} .card.b2 .ct{color:var(--teal)}
+.card.b3{border-color:#f0dcc0;box-shadow:0 4px 0 #f5e6d2} .card.b3 .ct{color:var(--org)}
+.partlbl{font-size:22px;font-weight:900;margin:4px 0 8px;display:flex;align-items:center;gap:10px}
+.partlbl i{font-style:normal;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pur);color:#fff}
+
+/* 地圖示意 */
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:3px solid #cfd6c4;background:#eef1e6}
+.mapbox .scale{position:absolute;left:14px;bottom:12px;font-size:19px;color:#333;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
+.mapbox .scale i{display:block;height:6px;border:2px solid #333;border-top:none;margin-top:2px}
+.mapbtns{display:flex;gap:10px;margin-top:10px;justify-content:center}
+.lens{border-radius:50%;overflow:hidden;border:5px solid #2f7fd4;box-shadow:0 0 0 6px #dbe9fb}
+
+/* 總結卡 */
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.sum .sc{background:#fff;border-radius:14px;border:2px solid #e3e0f2;padding:10px 16px;font-size:26px}
+.sum .sc b{color:var(--pur)}
+
+/* ================= 進度、提示、導覽 ================= */
+#progress{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.08);z-index:5}
+#progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9c7cf4,#3cb4d2);transition:width .4s}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(23,21,42,.88);color:#fff;font-size:15px;
+  padding:8px 18px;border-radius:999px;display:flex;gap:16px;align-items:center;opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap;z-index:6}
+#hint.show{opacity:1}
+#nav{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;align-items:center;opacity:.28;transition:opacity .3s;z-index:7}
+#stage:hover #nav{opacity:.95}
+#nav button{width:40px;height:40px;border-radius:50%;border:none;background:rgba(23,21,42,.85);color:#fff;font-size:22px;line-height:1}
+#nav button.w{width:auto;border-radius:999px;padding:0 12px;font-size:14px}
+#modebadge{position:absolute;left:12px;top:10px;z-index:7;background:#f5b931;color:#2b2100;font-weight:800;font-size:14px;padding:3px 12px;border-radius:999px;display:none;letter-spacing:.08em}
+#app.teacher #modebadge{display:block}
+#cd{position:absolute;top:14px;right:16px;z-index:8;background:#fff;border:4px solid var(--grn);color:var(--grn);font:800 34px/1 Consolas,monospace;padding:10px 16px;border-radius:14px;display:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#cd.show{display:block}
+#cd.warn{border-color:var(--org);color:var(--org)}
+#cd.end{border-color:var(--red);color:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{transform:scale(1.08)}}
+#laser{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:30;pointer-events:none;display:none;
+  background:radial-gradient(circle,#fff 0,#ff3d3d 35%,rgba(255,0,0,.35) 60%,transparent 72%);box-shadow:0 0 16px 6px rgba(255,40,40,.45)}
+#stage.laser{cursor:none}
+#blackout{position:absolute;inset:0;background:#000;z-index:40;display:none;color:#333;font-size:14px;align-items:flex-end;justify-content:center;padding-bottom:12px}
+#blackout.show{display:flex}
+#toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-20px);background:rgba(23,21,42,.92);color:#fff;padding:10px 22px;border-radius:12px;font-size:17px;opacity:0;transition:.35s;z-index:100;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#jump{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(23,21,42,.92);color:#fff;padding:16px 30px;border-radius:16px;font-size:30px;display:none;z-index:100}
+/* ================= 畫筆 ================= */
+#ink{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:20;pointer-events:none;overflow:hidden}
+#ink.on{pointer-events:auto;cursor:crosshair;touch-action:none}
+#ink.on.er{cursor:cell}
+#ink.hid{display:none}
+#ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#nav button.on{background:#d6334a}
+#inkbar{position:absolute;left:14px;bottom:14px;z-index:9;display:none;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100% - 372px);
+  padding:6px 9px;border-radius:14px;background:rgba(23,21,42,.92);color:#fff;font-size:15px;transition:opacity .15s}
+#inkbar.show{display:flex}
+#inkbar.top{bottom:auto;top:44px}
+#inkbar.ghost{opacity:.12;pointer-events:none}
+#inkbar button{height:32px;padding:0 6px;border:none;border-radius:8px;background:transparent;color:#fff;font-size:15px;line-height:1;white-space:nowrap}
+#inkbar button:hover{background:rgba(255,255,255,.14)}
+#inkbar button.sel{background:#fff;color:#17152a}
+#inkbar .ik-c{width:26px;height:26px;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.7)}
+#inkbar .ik-c:hover{background:var(--c)}
+#inkbar .ik-c.sel{background:var(--c);border-color:#fff;box-shadow:0 0 0 2px #fff}
+#inkbar .ik-w{width:32px;padding:0 7px}
+#inkbar .ik-w i{display:block;border-radius:3px;background:currentColor}
+.ik-sep{width:1px;height:22px;margin:0 3px;background:rgba(255,255,255,.28)}
+.ik-more{position:relative}
+#inkmenu{position:absolute;left:0;bottom:calc(100% + 12px);display:none;flex-direction:column;gap:2px;width:190px;padding:6px;border-radius:12px;background:rgba(23,21,42,.97)}
+#inkmenu.show{display:flex}
+#inkbar.top #inkmenu{bottom:auto;top:calc(100% + 12px)}
+#inkmenu button{width:100%;text-align:left}
+#inkmenu .ik-danger{color:#ff9aa6}
+#inkBtn.on+button{display:none}
+/* ================= 列印：每頁一張 A4 橫向，上下留白置中 =================
+   1280px×0.829 剛好是 A4 橫向扣掉左右 8mm；720px×0.829≈158mm，上下留白約 26mm（下緣多留 2mm，避免多跑出空白頁）。
+   contain:strict 不能拿掉：少了它 Chrome 會把整份再縮小約 3%（右邊和下面多一條白邊）。 */
+@media print{
+  @page{size:A4 landscape;margin:26mm 8mm 24mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;transition:none!important;animation:none!important}
+  #app{position:static!important;display:block!important}
+  #stage{position:static!important;overflow:visible!important}
+  #deck{position:static!important;transform:none!important;margin:0!important;width:auto!important;height:auto!important}
+  #panel,#stepbar,#nav,#hint,#progress,#cd,#laser,#blackout,#modebadge,#inkbar,#ink,#toast,#jump,.overlay,aside.notes{display:none!important}
+  .btn,.noprint,.cv-keys{display:none!important}
+  #deck>.slide{display:block!important;position:relative!important;inset:auto!important;width:1280px!important;height:720px!important;
+    zoom:.829;contain:strict;break-after:page;break-inside:avoid}
+  #deck>.slide:last-of-type{break-after:auto}
+  .ink-print{position:absolute;left:0;top:0;width:1280px;height:720px}
+  .ink-print path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+}
+
+/* ================= 老師講解模式 ================= */
+#panel,#stepbar{display:none}
+#app.teacher{grid-template-columns:minmax(0,1fr) clamp(330px,31vw,560px);grid-template-rows:minmax(0,1fr) auto}
+#app.teacher #panel{display:flex;flex-direction:column;grid-row:1 / span 2;grid-column:2;background:#211e38;color:#e9e7f5;border-left:1px solid #3a3560;min-height:0}
+#app.teacher #stepbar{display:flex;grid-row:2;grid-column:1}
+#stepbar{background:#211e38;color:#d8d4ee;align-items:center;gap:14px;padding:8px 16px;font-size:15px;border-top:1px solid #3a3560;flex-wrap:wrap}
+#stepbar .dots{display:flex;gap:5px}
+#stepbar .dots i{width:11px;height:11px;border-radius:50%;background:#4a4470}
+#stepbar .dots i.on{background:#f5b931}
+#stepbar .nx{color:#fff;font-weight:700}
+#stepbar .keys{margin-left:auto;display:flex;gap:10px;align-items:center;opacity:.85;font-size:13px}
+#stepbar kbd{font-size:12px;min-width:20px;padding:0 5px}
+.p-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #3a3560;flex-wrap:wrap}
+.p-timer{font:800 30px/1 Consolas,monospace;color:#fff;letter-spacing:.04em}
+.p-top .pbtn,.p-btns .pbtn{background:#3a3560;border:none;color:#fff;border-radius:8px;padding:4px 10px;font-size:14px}
+.p-top .pbtn:hover,.p-btns .pbtn:hover{background:#544c8a}
+.p-clock{margin-left:auto;font:700 20px/1 Consolas,monospace;color:#b9b3dc}
+.p-pos{padding:8px 14px 4px;font-size:15px;color:#b9b3dc}
+.p-pos b{color:#fff;font-size:18px}
+.p-sub{font-size:13px;letter-spacing:.12em;color:#8f88bb;margin:8px 14px 4px;font-weight:700}
+.p-next{padding:0 14px}
+.thumbbox{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#fff;box-shadow:0 0 0 2px #3a3560}
+.thumbbox .slide{transform-origin:0 0;pointer-events:none;inset:auto;left:0;top:0;width:1280px;height:720px}
+.thumbbox .slide *{transition:none!important;animation:none!important}
+.thumbbox .endcard{position:absolute;inset:0;display:grid;place-items:center;background:#2c2850;color:#cfc9ef;font-size:18px}
+.p-nexttitle{font-size:14px;color:#d8d4ee;margin:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-notes{flex:1;overflow:auto;padding:4px 16px 14px;font-size:var(--nfs,17px);line-height:1.65;min-height:0}
+.p-notes h4{margin:12px 0 4px;font-size:.82em;letter-spacing:.12em;color:#b9a8ff}
+.p-notes .n-ask h4{color:#7fd6ea}
+.p-notes ul,.p-notes ol{margin:0;padding-left:1.2em} .p-notes li{margin:3px 0}
+.p-notes p{margin:3px 0}
+.p-notes .exp{color:#a9e8bf}
+.p-notes .n-time{margin-top:12px;font-size:.85em;color:#f5b931}
+.p-notes .katex{font-size:1.04em}
+.p-btns{display:flex;gap:6px;padding:8px 14px;border-top:1px solid #3a3560;flex-wrap:wrap}
+
+/* ================= 覆蓋視窗 ================= */
+.overlay{position:fixed;inset:0;background:rgba(10,8,22,.72);z-index:90;display:none;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.ov-card{background:#fff;color:var(--ink);border-radius:18px;padding:22px 30px;max-width:min(920px,94vw);max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ov-card h3{margin:0 0 12px;font-size:24px}
+.keys-grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:9px 14px;align-items:center;font-size:17px}
+.toc-part{font-weight:800;color:var(--pur);margin:12px 0 4px;font-size:16px;letter-spacing:.06em}
+.toc-list{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+.toc-item{font-size:16px;padding:4px 10px;border-radius:8px;cursor:pointer;display:flex;gap:10px}
+.toc-item:hover{background:var(--pur-s)}
+.toc-item.cur{background:#f5b93133;font-weight:700}
+.toc-item span{color:#9aa0b5;min-width:26px;text-align:right}
+</style>
+</head>
+<body>
+<div id="app" class="student">
+<div id="stage">
+<div id="modebadge">老師講解模式</div>
+<div id="deck">
+<style>
+.box.key{padding-top:16px}
+.why{font-size:20px;color:#8a90a6;margin-left:12px}
+.cr{color:#d6334a}.cb{color:#1f6fd1}.cg{color:#2a9d5c}.co{color:#e07b00}
+/* 綜合除法、長除法的表格 */
+table.syn{border-collapse:collapse;font-size:30px;margin:6px 0 0 10px}
+table.syn td{padding:3px 10px;text-align:right;min-width:44px;white-space:nowrap;transition:opacity .35s,background .35s}
+table.syn td.mul{border-left:2.5px solid #272a3a;text-align:left;padding-left:14px;min-width:70px}
+table.syn td.ln{border-bottom:2.5px solid #272a3a}
+table.syn td.rem{outline:2.5px solid #272a3a;outline-offset:-2px}
+table.syn td.lab{text-align:left;font-size:20px;color:#7a8099;border:none;padding-left:10px}
+table.syn td.hid{opacity:0}
+table.syn td.hot{background:#ffe48a;border-radius:6px}
+.syr table.syn{font-size:26px;margin-left:0}.syr table.syn td{min-width:40px;padding:3px 8px}
+.ctrls.l{align-items:flex-start}
+table.syn td.op{text-align:left;font-size:24px;color:#7a8099}
+table.ld{border-collapse:collapse;font-size:27px;margin:4px 0 0 0}
+table.ld td{padding:2px 9px;text-align:right;white-space:nowrap}
+table.ld td.dv{border-right:2.5px solid #272a3a;border-radius:0 0 14px 0;padding-right:12px}
+table.ld td.top{border-top:2.5px solid #272a3a}
+table.ld td.ln{border-bottom:2px solid #272a3a}
+.board{background:#2f5d46;border:10px solid #8a6a43;border-radius:8px;color:#f4f1e6;padding:18px 26px;font-size:34px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+.board .smudge{display:inline-block;width:70px;height:34px;vertical-align:middle;background:rgba(244,241,230,.35);border-radius:10px;filter:blur(2px)}
+</style>
+<!-- ===================== 封面 ===================== -->
+<section class="slide cover" data-ctrl="cover" data-id="cover" data-part="開場" data-title="封面">
+  <div class="cv-shape" style="left:-80px;top:-60px;width:280px;height:280px;border-radius:50%"></div>
+  <div class="cv-shape" style="right:70px;bottom:-110px;width:360px;height:360px;border-radius:50%;opacity:.08"></div>
+  <div class="cv-txt">
+    <div class="cv-unit">單元 8</div>
+    <h1 style="font-size:64px;white-space:nowrap">多項式的除法原理</h1>
+    <div class="cv-sub">四則運算 · 綜合除法 · 餘式定理 · 因式定理</div>
+    <div class="cv-keys"><span><kbd>→</kbd> 開始</span><span><kbd>T</kbd> 老師模式</span><span><kbd>F</kbd> 全螢幕</span><span><kbd>?</kbd> 操作說明</span></div>
+  </div>
+  <div class="cv-plot"></div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>右邊動畫：$y=x^3+3x^2-4x-12$ 一直被畫出來，它和 $x$ 軸交在 $-3$、$-2$、$2$——本單元最後會用因式定理把它分解成 $(x-2)(x+2)(x+3)$。</li>
+      <li>這一單元：多項式的四則運算，重點在<b>除法</b>；再由除法推出餘式定理與因式定理。</li>
+    </ul></div>
+    <div class="n-time">建議時間：1 分鐘｜操作：<kbd>P</kbd> 可另開學生投影視窗（雙螢幕同步）</div>
+  </aside>
+</section>
+
+<!-- ===================== 引言 ===================== -->
+<section class="slide" data-ctrl="intro" data-id="intro" data-part="開場" data-title="引言：被擦掉的常數項" data-labels="提示|本單元內容">
+  <div class="sec">引言</div>
+  <h2>老師把常數項擦掉了，還解得出來嗎？</h2>
+  <div class="row">
+    <div class="grow">
+      <p class="small" style="margin:0">小明上課恍神，回神後發現黑板上的三次多項式，<br>常數項已經被擦掉了。</p>
+      <p class="small say" data-step="1">還好老師邊擦邊說：「<b>這多項式有因式 $x-2$。</b>」</p>
+      <p class="small say" data-step="1">只有這樣的資訊，能幫小明把題目做完嗎？</p>
+      <div class="box pur small" data-step="2" style="margin-top:16px">
+        本單元：多項式的基本概念 $\to$ 四則運算（長除法、綜合除法、除法原理）<br>$\to$ 餘式定理 $\to$ 因式定理。學完就能回答這一題。
+      </div>
+    </div>
+    <div class="pa" style="width:430px">
+      <div class="board" style="margin-top:20px">因式分解<br>$x^3+3x^2-4x$ <span class="smudge"></span></div>
+      <div class="box q small" data-step="1" style="margin-top:18px">老師：「有因式 $x-2$。」</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>先讓學生猜：只知道「有因式 $x-2$」就夠嗎？答案是夠——用因式定理可以把常數項找回來（$-12$），在本單元最後一題揭曉。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問</h4><ul>
+      <li>「$x-2$ 是因式」代表什麼？<br><span class="exp">預期：除以 $x-2$ 會整除（餘式是 $0$）。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：2 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 學習地圖 ===================== -->
+<section class="slide" data-ctrl="map" data-id="map" data-part="開場" data-title="本單元學習地圖">
+  <div class="sec">學習地圖</div>
+  <h2>本單元學習地圖 <span class="xs muted noprint">（點選卡片可直接跳到該段）</span></h2>
+  <div class="partlbl"><i>甲</i>基本概念　<i>乙</i>四則運算　<i>丙</i>餘式定理　<i>丁</i>因式定理</div>
+  <div class="mapg stagger">
+    <div class="card" data-goto="basic" style="animation-delay:.05s"><div class="ct">甲 基本概念</div><div class="cf">項、係數、次數</div><div class="cd">$\deg f(x)$</div></div>
+    <div class="card" data-goto="ex1" style="animation-delay:.15s"><div class="ct">乙 加減乘</div><div class="cf">同次項合併</div><div class="cd">分配律展開</div></div>
+    <div class="card" data-goto="longdiv" style="animation-delay:.25s"><div class="ct">乙 除法原理</div><div class="cf">$f(x)=g(x)q(x)+r(x)$</div><div class="cd">長除法、綜合除法</div></div>
+    <div class="card" data-goto="remthm" style="animation-delay:.35s"><div class="ct">丙 餘式定理</div><div class="cf">餘式 $=f\left(\dfrac{b}{a}\right)$</div><div class="cd">不用除就知道餘式</div></div>
+  </div>
+  <div class="mapg2 stagger">
+    <div class="card b2" data-goto="facthm" style="animation-delay:.5s"><div class="ct">丁 因式定理</div><div class="cf">$f\left(\dfrac{b}{a}\right)=0\iff$ 因式</div><div class="cd">找一次因式</div></div>
+    <div class="card b2" data-goto="ex11" style="animation-delay:.6s"><div class="ct">應用</div><div class="cf">被擦掉的常數項</div><div class="cd">回答引言</div></div>
+    <div class="card b3" data-goto="summary" style="animation-delay:.7s"><div class="ct">總結</div><div class="cf">重點回顧</div><div class="cd">六個重點</div></div>
+  </div>
+  <p class="small muted" style="margin-top:20px">一條主線：<b>除法原理</b> $f(x)=g(x)q(x)+r(x)$——代一個好算的數進去，餘式定理、因式定理就出來了。</p>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>建議分兩堂：甲乙（概念、四則運算、綜合除法）、丙丁（餘式定理、因式定理）。</li>
+      <li>卡片可點擊直接跳頁；或按 <kbd>O</kbd> 開目錄。</li>
+    </ul></div>
+    <div class="n-time">建議時間：1 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 基本概念 ===================== -->
+<section class="slide" data-ctrl="basic" data-id="basic" data-part="甲 多項式的基本概念" data-title="重點：多項式的基本名詞" data-labels="係數|次數|多項式的值|常數多項式、零多項式">
+  <div class="sec">甲 多項式的基本概念</div>
+  <h2><span class="tag key">重點</span>多項式的基本名詞</h2>
+  <p class="small" style="margin:0">形如 $a_nx^n+a_{n-1}x^{n-1}+\cdots+a_1x+a_0$（$n$ 為正整數或 $0$，各 $a_i$ 為實數）稱為 $x$ 的多項式。以</p>
+  <div class="mth big" style="text-align:center;margin:8px 0;font-size:34px">$f(x)={\color{#d6334a}5}x^3+{\color{#1f6fd1}1}\,x^2{\color{#2a9d5c}-2}x+4$</div>
+  <ul class="dots small">
+    <li><b>項</b>：三次項 $5x^3$、二次項 $x^2$、一次項 $-2x$、常數項 $4$。</li>
+    <li data-step="1"><b>係數</b>：$x^3$ 項、$x^2$ 項、$x$ 項的係數分別是 <span class="cr">$5$</span>、<span class="cb">$1$</span>、<span class="cg">$-2$</span>。</li>
+    <li data-step="2"><b>次數</b>：最高次的非零項是 $5x^3$，次數為 $3$，記作 $\deg f(x)=3$；$5$ 是<b>首項係數</b>。</li>
+    <li data-step="3"><b>多項式的值</b>：$x$ 用 $1$ 代入，$f(1)=5\times1^3+1^2-2\times1+4=8$。</li>
+    <li data-step="4"><b>常數多項式</b> $f(x)=a_0$：$a_0\neq0$ 時是<b>零次</b>多項式；<b>零多項式</b> $f(x)=0$ <b class="c-red">不規定次數</b>。<br>次數與各次項係數都相等，兩多項式<b>相等</b>。</li>
+  </ul>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>「$x^2$ 的係數是 $1$」學生常說成 $0$ 或沒有，提醒：$x^2=1\cdot x^2$。</li>
+      <li>零多項式不規定次數，和「零次多項式」（例如 $f(x)=7$）不一樣。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$f(x)=3x^5-2x^4+x^2+5$，選出正確的：$(1)$ 五次多項式 $(2)$ $\deg f(x)=5$ $(3)$ $x^2$ 的係數為 $0$ $(4)$ $x^3$ 的係數為 $0$ $(5)$ $f(-1)=3$。<br><span class="exp">預期：$(1)(2)(4)$；$x^2$ 係數是 $1$；$f(-1)=-3-2+1+5=1$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：加減 ===================== -->
+<section class="slide" data-ctrl="ex1" data-id="ex1" data-part="乙 多項式的四則運算" data-title="多項式的加法與減法" data-labels="(1) 同次項放一起|(1) 合併|(2) 同次項放一起|(2) 合併">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>加法與減法：同次項的係數相加減</h2>
+  <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　已知 $f(x)=3x^3+4x-5$、$g(x)=x^2+3x+1$，求 $(1)\ f(x)+g(x)$　$(2)\ f(x)-g(x)$。</div>
+  <div class="der" style="margin-top:14px;font-size:29px;row-gap:8px">
+    <div class="l" data-step="1">$(1)\ f(x)+g(x)$</div><div data-step="1">$=$</div><div data-step="1">$(3x^3+4x-5)+(x^2+3x+1)$</div>
+    <div data-step="1"></div><div data-step="1">$=$</div><div data-step="1">$3x^3+x^2+({\color{#1f6fd1}4x+3x})+({\color{#2a9d5c}-5+1})$<span class="why">（同次項放一起）</span></div>
+    <div data-step="2"></div><div data-step="2">$=$</div><div data-step="2">$\boxed{3x^3+x^2+{\color{#1f6fd1}7x}{\color{#2a9d5c}-4}}$</div>
+    <div class="l" data-step="3">$(2)\ f(x)-g(x)$</div><div data-step="3">$=$</div><div data-step="3">$(3x^3+4x-5)-(x^2+3x+1)$</div>
+    <div data-step="3"></div><div data-step="3">$=$</div><div data-step="3">$3x^3-x^2+({\color{#1f6fd1}4x-3x})+({\color{#2a9d5c}-5-1})$<span class="why">（括號前是減號，每一項都變號）</span></div>
+    <div data-step="4"></div><div data-step="4">$=$</div><div data-step="4">$\boxed{3x^3-x^2+{\color{#1f6fd1}x}{\color{#2a9d5c}-6}}$</div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>減法最容易錯：$-(x^2+3x+1)=-x^2-3x-1$，三項都要變號。</li>
+      <li>$f(x)$ 沒有 $x^2$ 項，可以想成 $0x^2$。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$f(x)=2x^3+x^2-1$、$g(x)=2x^3-3x+4$，求 $f(x)+g(x)$ 與 $f(x)-g(x)$。<br><span class="exp">預期：$4x^3+x^2-3x+3$；$x^2+3x-5$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：乘法 ===================== -->
+<section class="slide" data-ctrl="ex2" data-id="ex2" data-part="乙 多項式的四則運算" data-title="多項式的乘法" data-labels="分配律|各自乘開|合併|直式算法">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>乘法：用分配律展開</h2>
+  <div class="row">
+    <div class="grow">
+      <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　求 $f(x)=3x^2-2x+1$ 與 $g(x)=2x-1$ 的乘積。</div>
+      <p class="small say" style="margin-top:8px">單項相乘：係數相乘、次方相加，例如 $(2x^5)(3x^4)=6x^9$。</p>
+      <div class="der small" style="margin-top:6px">
+        <div class="l" data-step="1">$f(x)g(x)$</div><div data-step="1">$=$</div><div data-step="1">$(3x^2-2x+1)\times{\color{#1f6fd1}(2x)}+(3x^2-2x+1)\times{\color{#2a9d5c}(-1)}$</div>
+        <div data-step="2"></div><div data-step="2">$=$</div><div data-step="2">${\color{#1f6fd1}(6x^3-4x^2+2x)}+{\color{#2a9d5c}(-3x^2+2x-1)}$</div>
+        <div data-step="3"></div><div data-step="3">$=$</div><div data-step="3">$\boxed{6x^3-7x^2+4x-1}$</div>
+      </div>
+    </div>
+    <div class="pa" style="width:330px" data-step="4">
+      <p class="small" style="margin:0 0 4px">直式算法（同次項對齊）：</p>
+      <table class="ld" style="font-size:26px">
+        <tr><td></td><td></td><td>$3x^2$</td><td>$-2x$</td><td>$+1$</td></tr>
+        <tr><td class="ln">$\times)$</td><td class="ln"></td><td class="ln"></td><td class="ln">$2x$</td><td class="ln">$-1$</td></tr>
+        <tr><td></td><td></td><td class="cg">$-3x^2$</td><td class="cg">$+2x$</td><td class="cg">$-1$</td></tr>
+        <tr><td class="ln"></td><td class="ln cb">$6x^3$</td><td class="ln cb">$-4x^2$</td><td class="ln cb">$+2x$</td><td class="ln"></td></tr>
+        <tr><td></td><td>$6x^3$</td><td>$-7x^2$</td><td>$+4x$</td><td>$-1$</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>橫式：把 $2x-1$ 拆成 $2x$ 和 $-1$，各乘一次（藍、綠），再合併同次項。</li>
+      <li>直式：和整數乘法一樣，只是要<b>同次項對齊</b>；綠色那列是乘 $-1$、藍色那列是乘 $2x$（往左移一格）。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$f(x)=3x+2$、$g(x)=x^2-2x+1$，求 $f(x)g(x)$。<br><span class="exp">預期：$3x^3-4x^2-x+2$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 長除法 ===================== -->
+<section class="slide" data-ctrl="longdiv" data-id="longdiv" data-part="乙 多項式的四則運算" data-title="多項式的長除法" data-labels="商 2x|乘回去、相減|商 +1|乘回去、相減|停止">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>長除法：仿照整數的除法</h2>
+  <div class="row">
+    <div class="grow">
+      <p class="small" style="margin:0">$2x^3+3x^2+8x+5$（<b>被除式</b>）除以 $x^2+x+3$（<b>除式</b>）：</p>
+      <table class="ld" style="margin-top:14px;font-size:30px">
+        <tr><td></td><td class="cr" data-step="1">$2x$</td><td class="cr" data-step="3">$+1$</td><td></td><td></td></tr>
+        <tr><td class="dv">$x^2+x+3$</td><td class="top">$2x^3$</td><td class="top">$+3x^2$</td><td class="top">$+8x$</td><td class="top">$+5$</td></tr>
+        <tr data-step="2"><td></td><td class="ln">$2x^3$</td><td class="ln">$+2x^2$</td><td class="ln">$+6x$</td><td class="ln"></td></tr>
+        <tr data-step="2"><td></td><td></td><td>$x^2$</td><td>$+2x$</td><td>$+5$</td></tr>
+        <tr data-step="4"><td></td><td></td><td class="ln">$x^2$</td><td class="ln">$+x$</td><td class="ln">$+3$</td></tr>
+        <tr data-step="4"><td></td><td></td><td></td><td class="cb">$x$</td><td class="cb">$+2$</td></tr>
+      </table>
+    </div>
+    <div class="pa" style="width:430px">
+      <p class="small say" data-step="1" style="margin-top:0">① $2x^3\div x^2=2x$，商先放 <span class="cr">$2x$</span>。</p>
+      <p class="small say" data-step="2">② $2x$ 乘回除式：$2x(x^2+x+3)=2x^3+2x^2+6x$，相減。</p>
+      <p class="small say" data-step="3">③ $x^2\div x^2=1$，商再放 <span class="cr">$+1$</span>。</p>
+      <p class="small say" data-step="4">④ $1\times(x^2+x+3)$，再相減，剩 <span class="cb">$x+2$</span>。</p>
+      <div class="box key small" data-step="5" style="margin-top:12px"><span class="ktag">結果</span>
+        剩下的次數小於除式的次數，停止。<br>商式 <span class="cr">$2x+1$</span>、餘式 <span class="cb">$x+2$</span>。
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>每一輪都是同樣三個動作：<b>看首項決定商 → 乘回去 → 相減</b>。</li>
+      <li>停止的時機：餘下的式子次數比除式小（$x+2$ 是一次、除式是二次）。</li>
+      <li>和整數長除法對照：$\ 1235\div11$ 也是商、乘、減、往下拉。</li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 除法原理 ===================== -->
+<section class="slide" data-ctrl="divthm" data-id="divthm" data-part="乙 多項式的四則運算" data-title="重點：除法原理" data-labels="被除式＝除式×商式＋餘式|除法原理">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2><span class="tag key">重點</span>除法原理：被除式 ＝ 除式 × 商式 ＋ 餘式</h2>
+  <p class="small" style="margin:0">上一頁的商式、餘式是唯一的，而且和整數一樣有這個關係：</p>
+  <div class="mth big" data-step="1" style="text-align:center;margin:14px 0 2px;font-size:34px">$2x^3+3x^2+8x+5=(x^2+x+3)\,{\color{#d6334a}(2x+1)}+{\color{#1f6fd1}(x+2)}$</div>
+  <p class="small" data-step="1" style="text-align:center;margin:0">（被除式）　＝　（除式）$\times$（<span class="cr">商式</span>）＋（<span class="cb">餘式</span>）</p>
+  <div class="box key" data-step="2" style="margin-top:22px"><span class="ktag">除法原理</span>
+    設 $f(x)$、$g(x)$ 為多項式且 $g(x)\neq0$，$f(x)$ 除以 $g(x)$ 可求得<b>唯一</b>一組 $q(x)$、$r(x)$，滿足
+    <div style="text-align:center;margin:6px 0">$f(x)=g(x)\,{\color{#d6334a}q(x)}+{\color{#1f6fd1}r(x)}$</div>
+    其中 $r(x)=0$ 或 $\deg r(x)&lt;\deg g(x)$；$q(x)$、$r(x)$ 分別稱為<span class="cr">商式</span>、<span class="cb">餘式</span>。
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>驗算：把右邊乘開，$(x^2+x+3)(2x+1)=2x^3+3x^2+7x+3$，再加 $x+2$ 就回到左邊。</li>
+      <li>「餘式的次數比除式小」是關鍵條件：除式是一次式，餘式就是常數；除式是二次式，餘式最多一次——後面設餘式 $ax+b$ 就是根據這一條。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$f(x)=2x^3-3x^2+x+4$ 除以 $g(x)=2x+1$ 的商式 $q(x)$、餘式 $r(x)$，判斷：$(1)$ $q(x)$ 二次 $(2)$ $q(x)$ 係數都是整數 $(3)$ $r(x)=3$ $(4)$ $f=gq+r$ $(5)$ $\frac{f}{g}=q+\frac{r}{g}$。<br><span class="exp">預期：$q(x)=x^2-2x+\frac32$、$r=\frac52$；$(1)(4)(5)$ 正確。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：除法原理求係數 ===================== -->
+<section class="slide" data-ctrl="ex3" data-id="ex3" data-part="乙 多項式的四則運算" data-title="用除法原理求未知係數" data-labels="寫出除法原理|代 x = 0|代 x = 1|解聯立">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>練習：用除法原理求未知係數</h2>
+  <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　已知 $x^3+x^2+ax+2$ 除以 $x^2+2x+b$ 的商式為 $x-1$、餘式為 $x+5$，求實數 $a$、$b$。</div>
+  <p class="small say" data-step="1" style="margin-top:12px">由除法原理（兩邊是相等的多項式，$x$ 代任何數都相等）：</p>
+  <div class="mth big" data-step="1">$x^3+x^2+ax+2=(x^2+2x+b)(x-1)+(x+5)$</div>
+  <p class="small say" data-step="2">$x$ 用 $0$ 代入（讓 $x^2+2x$ 消失）：$2=b\times(-1)+5$，得 $b=3$。</p>
+  <p class="small say" data-step="3">$x$ 用 $1$ 代入（讓 $x-1=0$）：$1+1+a+2=0+6$，即 $a+4=6$。</p>
+  <div class="box key small" data-step="4" style="margin-top:10px">解得 $a=2$、$b=3$。</div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>代數字的技巧：挑讓某一塊變成 $0$ 的數。$x=1$ 讓商式 $x-1=0$，整個乘積消失。</li>
+      <li>也可以把右邊乘開，比較兩邊同次項的係數：$x^3+x^2+(b-1)x+(5-b)$……一樣得到 $a=2$、$b=3$。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$2x^3+ax^2-8x+7$ 除以 $x^2+2x-3$ 的餘式為 $4$，求 $a$ 及商式。<br><span class="exp">預期：$x^2+2x-3=(x-1)(x+3)$，代 $x=1$：$2+a-8+7=4$，$a=3$；商式 $2x-1$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 綜合除法的由來 ===================== -->
+<section class="slide" data-ctrl="synwhy" data-id="synwhy" data-part="乙 多項式的四則運算" data-title="綜合除法：長除法的簡化" data-labels="省略重複的項|往上提、只寫係數|減法改加法">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>除式是 $x-a$ 時，長除法可以大幅簡化</h2>
+  <div class="row" style="gap:22px">
+    <div style="flex:1">
+      <p class="small" style="margin:0">$(3x^3-4x^2-2x+5)\div(x-2)$</p>
+      <table class="ld" style="margin-top:8px;font-size:25px">
+        <tr><td></td><td class="cr">$3x^2$</td><td class="cb">$+2x$</td><td class="cb">$+2$</td><td></td></tr>
+        <tr><td class="dv">$x-2$</td><td class="top">$3x^3$</td><td class="top">$-4x^2$</td><td class="top cg">$-2x$</td><td class="top cg">$+5$</td></tr>
+        <tr><td></td><td class="ln cr">$3x^3$</td><td class="ln co">$-6x^2$</td><td class="ln"></td><td class="ln"></td></tr>
+        <tr><td></td><td></td><td class="cr">$2x^2$</td><td class="cg">$-2x$</td><td></td></tr>
+        <tr><td></td><td></td><td class="ln cr">$2x^2$</td><td class="ln co">$-4x$</td><td class="ln"></td></tr>
+        <tr><td></td><td></td><td></td><td class="cb">$2x$</td><td class="cg">$+5$</td></tr>
+        <tr><td></td><td></td><td></td><td class="ln cb">$2x$</td><td class="ln co">$-4$</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td>$9$</td></tr>
+      </table>
+    </div>
+    <div style="flex:1">
+      <p class="small say" data-step="1" style="margin-top:0">① 紅、藍、綠的單項式都重複出現，<b>全部省略</b>：</p>
+      <table class="ld" data-step="1" style="font-size:25px;margin-top:4px">
+        <tr><td></td><td class="cr">$3x^2$</td><td class="cb">$+2x$</td><td class="cb">$+2$</td><td></td></tr>
+        <tr><td class="dv">$x-2$</td><td class="top">$3x^3$</td><td class="top">$-4x^2$</td><td class="top cg">$-2x$</td><td class="top cg">$+5$</td></tr>
+        <tr><td></td><td class="ln"></td><td class="ln co">$-6x^2$</td><td class="ln"></td><td class="ln"></td></tr>
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td class="ln"></td><td class="ln co">$-4x$</td><td class="ln"></td></tr>
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td class="ln"></td><td class="ln co">$-4$</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td>$9$</td></tr>
+      </table>
+    </div>
+    <div style="flex:1">
+      <p class="small say" data-step="2" style="margin-top:0">② <span class="co">橘色</span>往上提成第二列，商和餘式移到第三列，只寫係數：</p>
+      <table class="syn" data-step="2" style="font-size:26px;margin-left:0">
+        <tr><td>$3$</td><td>$-4$</td><td>$-2$</td><td>$+5$</td><td class="mul">${\color{#d6334a}-2}$</td></tr>
+        <tr><td class="ln op">$-)$</td><td class="ln co">$-6$</td><td class="ln co">$-4$</td><td class="ln co">$-4$</td><td class="mul"></td></tr>
+        <tr><td class="cr">$3$</td><td class="cr">$+2$</td><td class="cr">$+2$</td><td class="rem">$+9$</td><td></td></tr>
+      </table>
+      <p class="small say" data-step="2" style="white-space:nowrap">第二列＝商的係數 $\times$ <span class="cr">$(-2)$</span>，上減下</p>
+      <p class="small say" data-step="3">③ $-2$ 變號成 <span class="cb">$2$</span>，減法變<b>加法</b>：</p>
+      <table class="syn" data-step="3" style="font-size:26px;margin-left:0">
+        <tr><td>$3$</td><td>$-4$</td><td>$-2$</td><td>$+5$</td><td class="mul">${\color{#1f6fd1}2}$</td></tr>
+        <tr><td class="ln op">$+)$</td><td class="ln">$+6$</td><td class="ln">$+4$</td><td class="ln">$+4$</td><td class="mul"></td></tr>
+        <tr><td>$3$</td><td>$+2$</td><td>$+2$</td><td class="rem">$+9$</td><td></td></tr>
+      </table>
+      <p class="small say" data-step="3">這就是<b class="c-pur">綜合除法</b>。</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>紅色 $3,2$ 就是商式的係數（因為除式首項係數是 $1$，每次相減後的首項就是下一個商）；藍色 $2,2$ 是商的末兩項；綠色 $-2,+5$ 是被除式的係數往下拉。</li>
+      <li>右邊第 1 步：同色的單項式都省略，只剩橘色的 $-6x^2$、$-4x$、$-4$ 和餘式 $9$。第 2 步把它們往上提成一列、商移到最下面，只寫係數；第 3 步把乘數 $-2$ 變號成 $2$，上減下變成上加下。</li>
+      <li>這樣只剩三列數字——這就是綜合除法。下一頁一格一格示範。</li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 綜合除法 ===================== -->
+<section class="slide" data-ctrl="synth" data-id="synth" data-part="乙 多項式的四則運算" data-title="重點：綜合除法" data-labels="一格一格算|注意事項">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2><span class="tag key">重點</span>綜合除法：往下拉、乘、加</h2>
+  <div class="row">
+    <div class="grow">
+      <p class="small" style="margin:0">$3x^3-4x^2-2x+5$ 除以 $x-2$：</p>
+      <div class="sy1" data-step="1" style="margin-top:8px"></div>
+      <div class="sy1b ctrls l" style="margin:6px 0 0 10px"></div>
+      <p class="small say" data-step="1">① 首項往下拉　② 乘 $2$ 放到下一格的第二列　③ 上下相加，重複②③。</p>
+      <p class="small say" data-step="1">商式 $3x^2+2x+2$、餘式 $9$。</p>
+    </div>
+    <div class="pa" style="width:440px">
+      <div class="box key small" data-step="2" style="margin-top:14px"><span class="ktag">綜合除法的注意事項</span>
+        ① 除以 <span class="cr">$x-a$</span>：右側用 <span class="cr">$a$</span> 當乘數<br>　（除以 $x+3$ 就用 $-3$）。<br>
+        ② 第一列與第二列<b>相加</b>得第三列。<br>
+        ③ 缺項要補 $0$。
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>按 <b>▶ 一格一格算</b> 重播：黃色是正在算的那一格。$3$ 拉下 $\to$ $3\times2=6$ $\to$ $-4+6=2$ $\to$ $2\times2=4$ $\to$ $-2+4=2$ $\to$ $2\times2=4$ $\to$ $5+4=9$。</li>
+      <li>第三列最後一格（框起來的）是餘式，前面是商式的係數，商式次數比被除式少 $1$。</li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：綜合除法（缺項） ===================== -->
+<section class="slide" data-ctrl="ex4" data-id="ex4" data-part="乙 多項式的四則運算" data-title="綜合除法：缺項補 0" data-labels="缺項補 0、乘數用 −3|一格一格算|寫出商式與餘式">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>練習：缺項補 $0$、除以 $x+3$ 用 $-3$</h2>
+  <div class="row">
+    <div class="grow">
+      <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　使用綜合除法求 $x^4+2x^3+5x-7$ 除以 $x+3$ 的商式及餘式。</div>
+      <p class="small say" data-step="1" style="margin-top:10px">沒有 $x^2$ 項，<b class="c-red">補 $0$</b>；$x+3=x-(-3)$，乘數用 <b class="c-red">$-3$</b>：</p>
+      <div class="sy4" data-step="2" style="margin-top:6px"></div>
+      <div class="sy4b ctrls l" style="margin:6px 0 0 10px"></div>
+      <p class="small say" data-step="3">商式 $\boxed{x^3-x^2+3x-4}$，餘式 $\boxed{5}$。</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>最常錯兩件事：忘了補 $0$（係數位置全部錯開）；除以 $x+3$ 卻用 $3$ 當乘數。</li>
+      <li>被除式四次，商式三次：$1,-1,3,-4$ 依序是 $x^3,x^2,x,$ 常數的係數。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$(1)$ $x^3+2x-1$ 除以 $x+4$；$(2)$ $2x^4-3x^3-5x^2+8x-3$ 除以 $x-2$，求商式及餘式。<br><span class="exp">預期：$(1)$ 商 $x^2-4x+18$、餘 $-73$；$(2)$ 商 $2x^3+x^2-3x+2$、餘 $1$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：連續綜合除法 ===================== -->
+<section class="slide" data-ctrl="ex5" data-id="ex5" data-part="乙 多項式的四則運算" data-title="連續綜合除法：表成 (x − 2) 的多項式" data-labels="第一層（紅）|第二層（藍）|第三層（綠）|讀出 a、b、c、d">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>連續綜合除法：把 $f(x)$ 寫成 $(x-2)$ 的多項式</h2>
+  <div class="row">
+    <div class="grow">
+      <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　$f(x)=x^3-x^2-x+1$。<br>$(1)$ 若 $f(x)=a(x-2)^3+b(x-2)^2+c(x-2)+d$，求 $a,b,c,d$。<br>$(2)$ 求 $f(1.99)$ 的近似值到小數點以下第二位。</div>
+      <p class="small say" data-step="1" style="margin-top:10px"><b class="cr">第一層</b>　$f(x)\div(x-2)$：</p>
+      <div class="mth" data-step="1">$f(x)=(x-2)\,({\color{#1f6fd1}x^2+x+1})+{\color{#d6334a}3}$</div>
+      <p class="small say" data-step="2"><b class="cb">第二層</b>　商 ${\color{#1f6fd1}x^2+x+1}$ 再除以 $x-2$：</p>
+      <div class="mth" data-step="2">${\color{#1f6fd1}x^2+x+1}=(x-2)\,({\color{#2a9d5c}x+3})+{\color{#1f6fd1}7}$</div>
+      <p class="small say" data-step="3"><b class="cg">第三層</b>　商 ${\color{#2a9d5c}x+3}$ 再除以 $x-2$：</p>
+      <div class="mth" data-step="3">${\color{#2a9d5c}x+3}=(x-2)\cdot{\color{#e07b00}1}+{\color{#2a9d5c}5}$</div>
+      <p class="small say" data-step="4">框起來的餘式<b>由下往上</b>讀：$a={\color{#e07b00}1}$、$b={\color{#2a9d5c}5}$、$c={\color{#1f6fd1}7}$、$d={\color{#d6334a}3}$。<br>為什麼？下一頁一層一層代回去看。</p>
+    </div>
+    <div class="pa" style="width:330px"><div class="sy5" style="margin-top:6px"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>每一層一個顏色：紅色是第一層、藍色第二層、綠色第三層，最後剩下的橘色 $1$ 是 $a$。右邊表格和左邊算式同色。</li>
+      <li>每一層的<b>商</b>就是下一層的被除式，所以它用下一層的顏色（例如第一層的商 $x^2+x+1$ 是藍色）。</li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：一層一層代回去 ===================== -->
+<section class="slide" data-ctrl="ex5c" data-id="ex5c" data-part="乙 多項式的四則運算" data-title="連續綜合除法：一層一層代回去" data-labels="代入第二層|乘開|代入第三層|乘開、整理|結論">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>承上：一層一層代回去，真的展開</h2>
+  <div class="row">
+    <div class="grow">
+      <p class="small" style="margin:0">三層的結果：
+        $f(x)=(x-2)({\color{#1f6fd1}x^2+x+1})+{\color{#d6334a}3}$，<br>
+        ${\color{#1f6fd1}x^2+x+1}=(x-2)({\color{#2a9d5c}x+3})+{\color{#1f6fd1}7}$，
+        ${\color{#2a9d5c}x+3}=(x-2)\cdot{\color{#e07b00}1}+{\color{#2a9d5c}5}$</p>
+      <div class="der" style="margin-top:12px;font-size:27px;row-gap:6px">
+        <div class="l">$f(x)$</div><div>$=$</div><div>$(x-2)\,{\color{#1f6fd1}(x^2+x+1)}+{\color{#d6334a}3}$</div>
+        <div data-step="1"></div><div data-step="1">$=$</div><div data-step="1">$(x-2)\,{\color{#1f6fd1}\left[(x-2)(x+3)+7\right]}+{\color{#d6334a}3}$<span class="why">（代入第二層）</span></div>
+        <div data-step="2"></div><div data-step="2">$=$</div><div data-step="2">$(x-2)^2{\color{#2a9d5c}(x+3)}+{\color{#1f6fd1}7}(x-2)+{\color{#d6334a}3}$<span class="why">（分配律乘開）</span></div>
+        <div data-step="3"></div><div data-step="3">$=$</div><div data-step="3">$(x-2)^2{\color{#2a9d5c}\left[(x-2)\cdot1+5\right]}+{\color{#1f6fd1}7}(x-2)+{\color{#d6334a}3}$<span class="why">（代入第三層）</span></div>
+        <div data-step="4"></div><div data-step="4">$=$</div><div data-step="4">${\color{#e07b00}1}\cdot(x-2)^3+{\color{#2a9d5c}5}(x-2)^2+{\color{#1f6fd1}7}(x-2)+{\color{#d6334a}3}$<span class="why">（乘開）</span></div>
+      </div>
+      <div class="box key small" data-step="5" style="margin-top:14px">故 $a={\color{#e07b00}1}$、$b={\color{#2a9d5c}5}$、$c={\color{#1f6fd1}7}$、$d={\color{#d6334a}3}$：每一層的餘式，正好是 $(x-2)$ 各次方的係數。</div>
+    </div>
+    <div class="pa" style="width:330px"><div class="sy5c" style="margin-top:6px"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>每次只換一塊：藍色括號 $(x^2+x+1)$ 換成第二層的結果；綠色括號 $(x+3)$ 換成第三層的結果。換完用分配律乘開。</li>
+      <li>第 2 步：$(x-2)\left[(x-2)(x+3)+7\right]=(x-2)^2(x+3)+7(x-2)$。第 4 步：$(x-2)^2\left[(x-2)+5\right]=(x-2)^3+5(x-2)^2$。</li>
+      <li>看懂之後，以後只要做右邊的連續綜合除法，餘式由下往上讀就好，不用每次代回去。</li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：反過來一層一層提公因式 ===================== -->
+<section class="slide" data-ctrl="ex5d" data-id="ex5d" data-part="乙 多項式的四則運算" data-title="連續綜合除法：反過來一層一層提出 (x − 2)" data-labels="第一次提出 (x − 2)|第二次提出|第三次提出|對照綜合除法">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>換個方向：從目標式子一層一層提出 $(x-2)$</h2>
+  <div class="row">
+    <div class="grow">
+      <p class="small" style="margin:0">先假設 $f(x)$ 已經寫成目標的樣子，每次把含 $(x-2)$ 的項<b>提公因式</b>：</p>
+      <div class="der" style="margin-top:12px;font-size:27px;row-gap:8px">
+        <div class="l">$f(x)$</div><div>$=$</div><div>$a(x-2)^3+b(x-2)^2+c(x-2)+{\color{#d6334a}d}$</div>
+        <div data-step="1"></div><div data-step="1">$=$</div><div data-step="1">$(x-2)\,{\color{#1f6fd1}\left[a(x-2)^2+b(x-2)+c\right]}+{\color{#d6334a}d}$</div>
+        <div class="l" data-step="2">${\color{#1f6fd1}a(x-2)^2+b(x-2)+c}$</div><div data-step="2">$=$</div><div data-step="2">$(x-2)\,{\color{#2a9d5c}\left[a(x-2)+b\right]}+{\color{#1f6fd1}c}$</div>
+        <div class="l" data-step="3">${\color{#2a9d5c}a(x-2)+b}$</div><div data-step="3">$=$</div><div data-step="3">$(x-2)\cdot{\color{#e07b00}a}+{\color{#2a9d5c}b}$</div>
+      </div>
+      <p class="small say" data-step="1" style="margin-top:12px"><b class="cr">第一層</b>　$f(x)$ 除以 $x-2$：商 ${\color{#1f6fd1}a(x-2)^2+b(x-2)+c}$，餘式 ${\color{#d6334a}d}$</p>
+      <p class="small say" data-step="2" style="margin-top:2px"><b class="cb">第二層</b>　商再除以 $x-2$：新的商 ${\color{#2a9d5c}a(x-2)+b}$，餘式 ${\color{#1f6fd1}c}$</p>
+      <p class="small say" data-step="3" style="margin-top:2px"><b class="cg">第三層</b>　再除以 $x-2$：商 ${\color{#e07b00}a}$，餘式 ${\color{#2a9d5c}b}$</p>
+      <div class="box key small" data-step="4" style="margin-top:10px">所以把 $f(x)$ <b>連續除以 $x-2$</b>，餘式依序是 ${\color{#d6334a}d}$、${\color{#1f6fd1}c}$、${\color{#2a9d5c}b}$，最後的商是 ${\color{#e07b00}a}$。這就是右邊連續綜合除法<b>由下往上</b>讀出的 $a={\color{#e07b00}1}$、$b={\color{#2a9d5c}5}$、$c={\color{#1f6fd1}7}$、$d={\color{#d6334a}3}$。</div>
+    </div>
+    <div class="pa" style="width:330px"><div class="sy5d" style="margin-top:6px"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>上一頁是「由下往上代回去」驗證答案；這一頁是「由上往下提公因式」，說明為什麼要這樣除：目標式子除了 $d$ 以外每一項都有 $(x-2)$，提出來之後，$d$ 就是除以 $x-2$ 的餘式。</li>
+      <li>每提一次，括號裡的式子（商）又是同樣的形狀、少一次方，所以可以一直除下去：除三次得到三個餘式 $d,c,b$，最後的商是 $a$。</li>
+      <li>右邊表格每一步只多做一層，和左邊同色：紅色餘式 $3=d$、藍色 $7=c$、綠色 $5=b$、橘色 $1=a$。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問</h4><ul>
+      <li>若要寫成 $(x-2)$ 的四次多項式，要連續除幾次？<br><span class="exp">預期：四次，得到四個餘式，最後的商是最高次項的係數。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 為什麼要寫成 (x-2) 的多項式 ===================== -->
+<section class="slide" data-ctrl="ex5e" data-id="ex5e" data-part="乙 多項式的四則運算" data-title="為什麼要寫成 (x − 2) 的多項式？看圖形" data-labels="一眼看出 f(2)|貼著曲線的直線|再加二次項|靠近 2 時高次項很小|結論">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>為什麼要寫成 $(x-2)$ 的多項式？看圖形</h2>
+  <div class="row">
+    <div class="grow">
+      <p class="small" style="margin:0">$f(x)=x^3-x^2-x+1$<br>$\phantom{f(x)}={\color{#e07b00}1}(x-2)^3+{\color{#2a9d5c}5}(x-2)^2+{\color{#1f6fd1}7}(x-2)+{\color{#d6334a}3}$</p>
+      <p class="small say" data-step="1" style="margin-top:10px"><b>① 一眼看出 $f(2)$：</b>代 $x=2$，含 $(x-2)$ 的項全變 $0$，$f(2)={\color{#d6334a}3}$，圖形通過 $(2,3)$。</p>
+      <p class="small say" data-step="2" style="margin-top:6px"><b>② 只看後兩項：</b>直線 $y={\color{#1f6fd1}7}(x-2)+{\color{#d6334a}3}$ 貼著曲線。</p>
+      <p class="small say" data-step="3" style="margin-top:6px">再加上 ${\color{#2a9d5c}5}(x-2)^2$，拋物線貼得更緊。</p>
+      <p class="small say" data-step="4" style="margin-top:6px"><b>③ 為什麼？</b>$x$ 靠近 $2$ 時，$(x-2)$ 很小，平方、立方更小：</p>
+      <div class="e5e-read small" data-step="4" style="margin-top:2px;line-height:1.5"></div>
+      <div class="box key small" data-step="5" style="margin-top:10px">寫成 $(x-2)$ 的多項式，就是<b>站在 $x=2$ 看 $f(x)$</b>：${\color{#d6334a}d}=f(2)$，${\color{#1f6fd1}c}(x-2)+{\color{#d6334a}d}$ 是貼著曲線的直線，高次項只是小修正。</div>
+    </div>
+    <div class="pa" style="width:460px">
+      <div class="e5e-plot"></div>
+      <div class="small" style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:18px;margin-top:4px">
+        <span><span style="display:inline-block;width:26px;border-top:4px solid #272a3a;vertical-align:middle;margin-right:5px"></span>$y=f(x)$</span>
+        <span data-step="1"><span style="display:inline-block;width:26px;border-top:3px dashed #d6334a;vertical-align:middle;margin-right:5px"></span>$y=3$</span>
+        <span data-step="2"><span style="display:inline-block;width:26px;border-top:4px solid #1f6fd1;vertical-align:middle;margin-right:5px"></span>$y=7(x-2)+3$</span>
+        <span data-step="3"><span style="display:inline-block;width:26px;border-top:4px dashed #2a9d5c;vertical-align:middle;margin-right:5px"></span>$y=5(x-2)^2+7(x-2)+3$</span>
+        <span data-step="4"><span style="display:inline-block;width:26px;border-top:5px solid #e6a817;vertical-align:middle;margin-right:5px"></span>曲線與直線的差距</span>
+      </div>
+      <div class="e5e-ctl ctrls" data-step="4"></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>原來的寫法 $x^3-x^2-x+1$ 是「站在 $x=0$ 看」：常數 $1$ 是 $f(0)$。改寫成 $(x-2)$ 的多項式，就是把觀察點搬到 $x=2$。</li>
+      <li>第 4 步會自動把 $x$ 拉到 $2.3$、放大 3 倍：$x-2=0.3$ 時，$7(x-2)=2.1$，$5(x-2)^2=0.45$，$(x-2)^3=0.027$，一項比一項小。再拖到 $2.1$：$0.7$、$0.05$、$0.001$。</li>
+      <li>結論：要算 $x=2$ 附近的值，取後兩項就很準（下一頁 $f(1.99)$）。</li>
+      <li>可以讓學生拖 $x$ 往 $2$ 靠近：金色的差距縮得比 $x-2$ 快很多（$x-2$ 變成十分之一，差距大約變成百分之一）。</li>
+      <li>直線 $y=7x-11$ 之後學微分會叫它「切線」，這裡先不用講名字，說「貼著曲線的直線」就好。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問</h4><ul>
+      <li>$x=1.99$ 時，$(x-2)^2$、$(x-2)^3$ 各是多少？可以忽略嗎？<br><span class="exp">預期：$0.0001$、$-0.000001$，乘上係數也影響不到小數點以下第二位 → 下一頁。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：近似值 ===================== -->
+<section class="slide" data-ctrl="ex5b" data-id="ex5b" data-part="乙 多項式的四則運算" data-title="用 (x − 2) 的多項式求近似值" data-labels="代入 x = 1.99|小的項忽略">
+  <div class="sec">乙 多項式的四則運算</div>
+  <h2>承上：求 $f(1.99)$ 的近似值</h2>
+  <p class="small" style="margin:0">$f(x)=(x-2)^3+5(x-2)^2+7(x-2)+3$，而 $1.99-2=-0.01$ 很小：</p>
+  <div class="mth big" data-step="1" style="margin-top:14px;font-size:32px">$f(1.99)=\underbrace{(-0.01)^3+5(-0.01)^2}_{\text{數值太小，忽略不計}}+7(-0.01)+3$</div>
+  <div class="mth big" data-step="2" style="margin-top:10px;font-size:32px">$\phantom{f(1.99)}\approx-0.07+3=\boxed{2.93}$</div>
+  <p class="small say" data-step="2" style="margin-top:14px">$(-0.01)^3=-0.000001$、$5(-0.01)^2=0.0005$，都不影響小數點以下第二位。<br>如果直接代 $1.99^3-1.99^2-1.99+1$，要算很久。</p>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>精確值 $f(1.99)=2.930499$，四捨五入到第二位確實是 $2.93$。</li>
+      <li>概念：在 $x=2$ 附近，$f(x)$ 大約是一條直線 $7(x-2)+3$（之後學微分會再看到）。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>將 $f(x)=2x^3-5x^2+6x+3$ 表成 $a(x-1)^3+b(x-1)^2+c(x-1)+d$，並求 $f(0.99)$ 的近似值。<br><span class="exp">預期：$a=2$、$b=1$、$c=2$、$d=6$；$f(0.99)\approx6+2(-0.01)=5.98$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 餘式定理 ===================== -->
+<section class="slide" data-ctrl="remthm" data-id="remthm" data-part="丙 餘式定理" data-title="重點：餘式定理" data-labels="寫出除法原理|代 x = 2|一般的情形">
+  <div class="sec">丙 餘式定理</div>
+  <h2><span class="tag key">重點</span>餘式定理：只要餘式，代一個數就好</h2>
+  <div class="row">
+    <div class="grow">
+      <p class="small" style="margin:0">$f(x)=x^4-5x+3$ 除以 $x-2$，綜合除法得餘式 $9$（右邊）。只要餘式的話：</p>
+      <p class="small say" data-step="1">設商式 $q(x)$、餘式為常數 $r$：</p>
+      <div class="mth big" data-step="1">$f(x)=(x-2)\,q(x)+r$</div>
+      <p class="small say" data-step="2">$x$ 用 $2$ 代入，$(x-2)$ 變成 $0$：</p>
+      <div class="mth big" data-step="2">$f(2)=0\cdot q(2)+r=r$，所以 $r=f(2)=2^4-5\times2+3=9$</div>
+      <div class="box key" data-step="3" style="margin-top:16px"><span class="ktag">餘式定理</span>
+        $f(x)$ 除以 $ax-b$ 的餘式等於 $f\left(\dfrac{b}{a}\right)$。
+      </div>
+      <p class="xs muted" data-step="3" style="margin:4px 0 0">（$f(x)=(ax-b)q(x)+r$，代 $x=\dfrac{b}{a}$ 讓 $ax-b=0$。）</p>
+    </div>
+    <div class="pa" style="width:400px"><div class="syr" style="margin-top:14px"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>右邊的綜合除法算出餘式 $9$，和直接代 $f(2)=9$ 一樣。</li>
+      <li>$\frac{b}{a}$ 怎麼記：讓除式 $ax-b=0$ 的那個 $x$。除以 $x+1$ 代 $-1$；除以 $2x-1$ 代 $\frac12$。</li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：餘式定理 ===================== -->
+<section class="slide" data-ctrl="ex6" data-id="ex6" data-part="丙 餘式定理" data-title="用餘式定理求餘式" data-labels="除以 x + 1|除以 2x − 1">
+  <div class="sec">丙 餘式定理</div>
+  <h2>練習：用餘式定理求餘式</h2>
+  <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　已知 $f(x)=64x^6-4x+5$，分別求 $f(x)$ 除以 $x+1$ 與 $2x-1$ 的餘式。</div>
+  <p class="small say" data-step="1" style="margin-top:14px">除以 $x+1$：讓 $x+1=0$ 的 $x=-1$，</p>
+  <div class="mth big" data-step="1">$f(-1)=64(-1)^6-4(-1)+5=64+4+5=\boxed{73}$</div>
+  <p class="small say" data-step="2" style="margin-top:10px">除以 $2x-1$：讓 $2x-1=0$ 的 $x=\dfrac12$，</p>
+  <div class="mth big" data-step="2">$f\left(\dfrac12\right)=64\left(\dfrac12\right)^6-4\left(\dfrac12\right)+5=1-2+5=\boxed{4}$</div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>六次多項式用長除法要算很久，用餘式定理只要代一個數。</li>
+      <li>$64\left(\frac12\right)^6=\frac{64}{64}=1$：題目的係數是設計好的。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>求 $f(x)=128x^7+4x^2-2x+3$ 除以 $2x+1$ 的餘式。<br><span class="exp">預期：$f\left(-\frac12\right)=-1+1+1+3=4$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：綜合除法求函數值 ===================== -->
+<section class="slide" data-ctrl="ex7" data-id="ex7" data-part="丙 餘式定理" data-title="反過來：用綜合除法算函數值" data-labels="f(3) 就是餘式|綜合除法">
+  <div class="sec">丙 餘式定理</div>
+  <h2>反過來用：$f(3)$ 就是除以 $x-3$ 的餘式</h2>
+  <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　已知 $f(x)=123x^4-389x^3+68x^2-32x-19$，求 $f(3)$。</div>
+  <p class="small say" data-step="1" style="margin-top:12px">直接代 $3$：$123\times81-389\times27+\cdots$，數字太大。<br>由餘式定理，<b>$f(3)$＝$f(x)$ 除以 $x-3$ 的餘式</b>，用綜合除法算：</p>
+  <div class="sy7" data-step="2" style="margin-top:6px"></div>
+  <div class="sy7b ctrls l" style="margin:6px 0 0 10px"></div>
+  <p class="small say" data-step="2">得 $f(3)=\boxed{-43}$。</p>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>綜合除法裡的數字愈算愈小（$123\to-20\to8\to-8$），比直接代入的大數字好算很多。</li>
+      <li>這就是「秦九韶算法」：$f(3)=(((123\cdot3-389)\cdot3+68)\cdot3-32)\cdot3-19$。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$f(x)=3x^5-22x^4-12x^3-33x^2+10x+5$，求 $f(8)$。<br><span class="exp">預期：綜合除法 $3,2,4,-1,2,21$，$f(8)=21$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：除以二次式的餘式 ===================== -->
+<section class="slide" data-ctrl="ex8" data-id="ex8" data-part="丙 餘式定理" data-title="除以兩個一次式乘積的餘式" data-labels="設餘式 ax + b|由餘式定理|解聯立">
+  <div class="sec">丙 餘式定理</div>
+  <h2>練習：$f(x)$ 沒給，也能求除以 $(x-1)(x-2)$ 的餘式</h2>
+  <div class="row">
+    <div class="grow">
+      <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　多項式 $f(x)$ 除以 $x-1$ 的餘式為 $6$，除以 $x-2$ 的餘式為 $4$，求 $f(x)$ 除以 $(x-1)(x-2)$ 的餘式。</div>
+      <p class="small say" data-step="1" style="margin-top:10px">除式是二次，餘式最多一次，設為 $ax+b$：</p>
+      <div class="mth" data-step="1">$f(x)=(x-1)(x-2)\,q(x)+(ax+b)$</div>
+      <p class="small say" data-step="2">由餘式定理 $f(1)=6$、$f(2)=4$，代入 $x=1,2$：</p>
+      <div class="mth big" data-step="2">$\begin{cases}f(1)=a+b=6\\ f(2)=2a+b=4\end{cases}$</div>
+      <p class="small say" data-step="3">解得 $a=-2$、$b=8$，所求餘式為 $\boxed{-2x+8}$。</p>
+    </div>
+    <div class="pa"><div class="e8"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>右圖：藍色是某個符合條件的 $f(x)$，紅色虛線是餘式 $y=-2x+8$——兩者在 $x=1$、$x=2$ 相交（因為 $(x-1)(x-2)q(x)$ 在那裡是 $0$）。</li>
+      <li>設餘式時「次數比除式少」：除以二次式就設 $ax+b$，不要只設一個常數。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$f(x)$ 除以 $x-3$ 餘 $16$、除以 $x+4$ 餘 $-19$，求 $f(x)$ 除以 $x^2+x-12$ 的餘式。<br><span class="exp">預期：$x^2+x-12=(x-3)(x+4)$；$3a+b=16$、$-4a+b=-19$，$a=5$、$b=1$，餘式 $5x+1$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 因式定理 ===================== -->
+<section class="slide" data-ctrl="facthm" data-id="facthm" data-part="丁 因式定理" data-title="重點：因式定理" data-labels="由餘式定理|因式定理">
+  <div class="sec">丁 因式定理</div>
+  <h2><span class="tag key">重點</span>因式定理：代進去等於 $0$，就是因式</h2>
+  <p class="small" style="margin:0">$f(x)$ 除以 $g(x)$ 的餘式為 $0$，即 $f(x)=g(x)\cdot q(x)$，稱 $f(x)$ 可被 $g(x)$ <b>整除</b>，$g(x)$ 是 $f(x)$ 的<b>因式</b>。<br>
+    例：$x^2-1=(x-1)(x+1)=\dfrac12(2x-2)(x+1)$，$x-1$、$2x-2$ 都是 $x^2-1$ 的因式。</p>
+  <p class="small say" data-step="1">由餘式定理，$f(x)$ 除以 $ax-b$ 的餘式是 $f\left(\dfrac{b}{a}\right)$：</p>
+  <div class="mth big" data-step="1" style="text-align:center">$f(x)=(ax-b)\,q(x)+f\left(\dfrac{b}{a}\right)$</div>
+  <p class="small say" data-step="1">所以「餘式為 $0$」和「$f\left(\dfrac{b}{a}\right)=0$」是同一件事。</p>
+  <div class="box key" data-step="2" style="margin-top:12px"><span class="ktag">因式定理</span>
+    設 $f(x)$ 為多項式，$ax-b$ 為一次多項式。<br>
+    ① 若 $f\left(\dfrac{b}{a}\right)=0$，則 $ax-b$ 是 $f(x)$ 的因式。<br>② 若 $ax-b$ 是 $f(x)$ 的因式，則 $f\left(\dfrac{b}{a}\right)=0$。
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>因式定理是餘式定理的特例：餘式 $=0$ 的情形。</li>
+      <li>圖形意義：$f\left(\frac{b}{a}\right)=0$ 表示 $y=f(x)$ 的圖形通過 $\left(\frac{b}{a},0\right)$，也就是和 $x$ 軸的交點。</li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：判定因式 ===================== -->
+<section class="slide" data-ctrl="ex9" data-id="ex9" data-part="丁 因式定理" data-title="用因式定理判定一次因式" data-labels="(1) x + 1|(2) x − 1|(3) 2x − 1|(4) 6x − 3">
+  <div class="sec">丁 因式定理</div>
+  <h2>練習：選出 $f(x)$ 的因式</h2>
+  <div class="row">
+    <div class="grow">
+      <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　選出 $f(x)=2x^4-x^3-2x+1$ 的因式。<br>
+        $(1)\ x+1\qquad(2)\ x-1\qquad(3)\ 2x-1\qquad(4)\ 6x-3$</div>
+      <p class="small say" data-step="1" style="margin-top:10px">$(1)$ $f(-1)=2+1+2+1=6\neq0$，$x+1$ <b class="c-red">不是</b>因式。</p>
+      <p class="small say" data-step="2">$(2)$ $f(1)=2-1-2+1=0$，$x-1$ <b class="c-grn">是</b>因式。</p>
+      <p class="small say" data-step="3">$(3)$ $f\left(\dfrac12\right)=2\cdot\dfrac1{16}-\dfrac18-1+1=0$，$2x-1$ <b class="c-grn">是</b>因式。</p>
+      <p class="small say" data-step="4">$(4)$ $f\left(\dfrac36\right)=f\left(\dfrac12\right)=0$，$6x-3$ <b class="c-grn">是</b>因式。故選 $(2)(3)(4)$。</p>
+      <p class="xs muted" data-step="4" style="margin:2px 0 0">$2x-1$ 的非零常數倍（$6x-3$、$8x-4$、$-2x+1$……）都是因式。</p>
+    </div>
+    <div class="pa"><div class="e9"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>右圖：$y=f(x)$ 的圖形和 $x$ 軸交在 $x=\frac12$ 與 $x=1$——就是兩個一次因式 $2x-1$、$x-1$；$x=-1$ 時 $f(-1)=6$，不在 $x$ 軸上。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>$2x+1$ 是 $f(x)=2x^3+ax^2+1$ 的因式，求 $a$。<br><span class="exp">預期：$f\left(-\frac12\right)=-\frac14+\frac a4+1=0$，$a=-3$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 因式定理的推廣 ===================== -->
+<section class="slide" data-ctrl="facgen" data-id="facgen" data-part="丁 因式定理" data-title="重點：因式定理的推廣" data-labels="f(1) = 0|f(2) = 0|推廣">
+  <div class="sec">丁 因式定理</div>
+  <h2><span class="tag key">重點</span>好幾個數代進去都是 $0$</h2>
+  <p class="small" style="margin:0">若 $f(1)=f(2)=0$，說明 $(x-1)(x-2)$ 是 $f(x)$ 的因式：</p>
+  <p class="small say" data-step="1">$f(1)=0$，所以 $x-1$ 是因式：$f(x)=(x-1)\,g(x)$。</p>
+  <p class="small say" data-step="2">又 $f(2)=(2-1)\,g(2)=g(2)=0$，所以 $x-2$ 是 $g(x)$ 的因式：</p>
+  <div class="mth big" data-step="2">$f(x)=(x-1)\,g(x)=(x-1)(x-2)\,q(x)$</div>
+  <div class="box key" data-step="3" style="margin-top:16px"><span class="ktag">因式定理的推廣</span>
+    若 $\alpha_1,\alpha_2,\ldots,\alpha_n$ 是 $n$ 個<b>不同</b>的實數，且 $f(\alpha_1)=f(\alpha_2)=\cdots=f(\alpha_n)=0$，<br>
+    則 $(x-\alpha_1)(x-\alpha_2)\cdots(x-\alpha_n)$ 是 $f(x)$ 的因式。
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>關鍵在第 2 步：$f(2)=0$ 但 $x-1$ 在 $x=2$ 不是 $0$，所以「是 $0$」的責任落在 $g(2)$。</li>
+      <li>「不同」很重要：同一個數代兩次不能推出 $(x-\alpha)^2$。</li>
+    </ul></div>
+    <div class="n-time">建議時間：3 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：由函數值求三次多項式 ===================== -->
+<section class="slide" data-ctrl="ex10" data-id="ex10" data-part="丁 因式定理" data-title="由函數值求三次多項式" data-labels="設 f(x)|代 f(3)、f(4)|解聯立|寫出 f(x)">
+  <div class="sec">丁 因式定理</div>
+  <h2>練習：知道四個值，求三次多項式</h2>
+  <div class="row">
+    <div class="grow">
+      <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　已知三次多項式 $f(x)$ 滿足 $f(1)=f(2)=0$、$f(3)=2$、$f(4)=18$，求 $f(x)$。</div>
+      <p class="small say" data-step="1" style="margin-top:10px">$(x-1)(x-2)$ 是因式，再乘一個一次式：</p>
+      <div class="mth big" data-step="1">$f(x)=(x-1)(x-2)(ax+b)$</div>
+      <p class="small say" data-step="2">代入 $f(3)=2$、$f(4)=18$：</p>
+      <div class="mth big" data-step="2">$\begin{cases}2\times1\times(3a+b)=2\\ 3\times2\times(4a+b)=18\end{cases}\Rightarrow\begin{cases}3a+b=1\\ 4a+b=3\end{cases}$</div>
+      <p class="small say" data-step="3">解得 $a=2$、$b=-5$。</p>
+      <div class="mth" data-step="4">$f(x)=(x-1)(x-2)(2x-5)=\boxed{2x^3-11x^2+19x-10}$</div>
+    </div>
+    <div class="pa"><div class="e10"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>右圖：曲線通過 $(1,0)$、$(2,0)$、$(3,2)$、$(4,18)$；第三個交點在 $x=\frac52$（因式 $2x-5$）。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>三次多項式 $f(x)$ 滿足 $f(0)=f(1)=f(2)=0$ 且 $f(3)=24$，求 $f(x)$。<br><span class="exp">預期：$f(x)=ax(x-1)(x-2)$，$6a=24$，$f(x)=4x(x-1)(x-2)=4x^3-12x^2+8x$。</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 例題：被擦掉的常數項 ===================== -->
+<section class="slide" data-ctrl="ex11" data-id="ex11" data-part="丁 因式定理" data-title="回答引言：被擦掉的常數項" data-labels="(1) 因式定理|(1) 求出 k|(2) 綜合除法|(2) 再分解">
+  <div class="sec">丁 因式定理</div>
+  <h2>回到引言：把被擦掉的常數項找回來</h2>
+  <div class="row">
+    <div class="grow">
+      <div class="box q small" style="padding:6px 16px;margin:0"><b>題目</b>　黑板上要因式分解 $x^3+3x^2-4x+\square$（常數項被擦掉），老師提示：「有因式 $x-2$。」<br>$(1)$ 求該三次多項式。　$(2)$ 解出這道題目。</div>
+      <p class="small say" data-step="1" style="margin-top:8px">$(1)$ 設為 $x^3+3x^2-4x+k$，由因式定理，代 $x=2$ 為 $0$：</p>
+      <div class="mth" data-step="1">$2^3+3\times2^2-4\times2+k=0$</div>
+      <p class="small say" data-step="2">解得 $k=-12$，多項式為 $x^3+3x^2-4x-12$。</p>
+      <p class="small say" data-step="3">$(2)$ 綜合除法除以 $x-2$：</p>
+      <div class="sy11" data-step="3" style="margin-top:2px"></div>
+      <p class="small say" data-step="4">得 $(x-2)(x^2+5x+6)=\boxed{(x-2)(x+2)(x+3)}$。</p>
+    </div>
+    <div class="pa"><div class="e11"></div></div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>因式定理的兩個用途在這題都出現：$(1)$ 由因式反推係數；$(2)$ 知道一個因式後，用綜合除法降次再分解。</li>
+      <li>右圖：$y=x^3+3x^2-4x-12$ 和 $x$ 軸交在 $-3$、$-2$、$2$，對應三個一次因式。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問（隨堂練習）</h4><ul>
+      <li>八次多項式 $\square x^8+0x^7+0x^6+0x^5+x^4+0x^3+0x^2+3x-5$ 除以 $x+2$，綜合除法的餘式是 $8$，求被遮住的首項係數。<br><span class="exp">預期：由餘式定理 $f(-2)=256\square+16-6-5=8$，$\square=\frac{3}{256}$。（課本以圖出題，請依圖確認係數）</span></li>
+    </ul></div>
+    <div class="n-time">建議時間：4 分鐘</div>
+  </aside>
+</section>
+
+<!-- ===================== 總結 ===================== -->
+<section class="slide" data-ctrl="summary" data-id="summary" data-part="總結" data-title="本單元重點回顧" data-labels="名詞|除法原理|綜合除法|餘式定理|因式定理|推廣">
+  <div class="sec">總結</div>
+  <h2>本單元重點回顧</h2>
+  <div class="sum">
+    <div class="sc" data-step="1">① <b>名詞</b>：項、係數、次數 $\deg f(x)$<br>零多項式不規定次數。</div>
+    <div class="sc" data-step="2">② <b>除法原理</b>：$f(x)=g(x)q(x)+r(x)$<br>$r(x)=0$ 或 $\deg r&lt;\deg g$。</div>
+    <div class="sc" data-step="3">③ <b>綜合除法</b>：除以 $x-a$ 用 $a$<br>往下拉、乘、加；缺項補 $0$。</div>
+    <div class="sc" data-step="4">④ <b>餘式定理</b>：除以 $ax-b$<br>餘式 $=f\left(\dfrac{b}{a}\right)$。</div>
+    <div class="sc" data-step="5">⑤ <b>因式定理</b>：$f\left(\dfrac{b}{a}\right)=0$<br>$\iff ax-b$ 是因式。</div>
+    <div class="sc" data-step="6">⑥ <b>推廣</b>：$f(\alpha_1)=\cdots=f(\alpha_n)=0$<br>$\Rightarrow(x-\alpha_1)\cdots(x-\alpha_n)$ 是因式。</div>
+  </div>
+  <aside class="notes">
+    <div class="n-key"><h4>講稿重點</h4><ul>
+      <li>六張卡依學習順序排列，可以請學生用自己的話說明每一張。</li>
+      <li>最容易錯：綜合除法乘數的正負、缺項沒補 $0$；除以二次式時餘式只設常數。</li>
+    </ul></div>
+    <div class="n-ask"><h4>提問</h4><ul>
+      <li>下課前一分鐘：$f(x)=x^{100}+1$ 除以 $x+1$ 的餘式？<br><span class="exp">預期：$f(-1)=1+1=2$。</span></li>
+    </ul></div>
+    <div class="n-time">回家作業：由老師指定練習題</div>
+  </aside>
+</section>
+
+<svg id="ink" viewBox="0 0 1280 720" aria-hidden="true"></svg>
+</div><!-- /deck -->
+<div id="progress"><i></i></div>
+<div id="hint"><span><kbd>←</kbd><kbd>→</kbd> / <kbd>空白</kbd> 換頁</span><span><kbd>T</kbd> 老師／學生模式</span><span><kbd>D</kbd> 畫筆</span><span><kbd>F</kbd> 全螢幕</span><span><kbd>O</kbd> 目錄</span><span><kbd>?</kbd> 所有快捷鍵</span></div>
+<div id="nav"><button class="w" data-cmd="mode" title="切換老師／學生模式（T）">老師／學生</button><button data-cmd="prev" title="上一步（←）">‹</button><button data-cmd="next" title="下一步（→）">›</button><button class="w" data-cmd="ink" id="inkBtn" title="畫筆（D）">✎ 畫筆</button><button class="w" data-cmd="print" title="列印整份（Ctrl+P）">🖨</button><button class="w" data-cmd="fs" title="全螢幕（F）">⛶</button><button class="w" data-cmd="help" title="快捷鍵說明（?）">?</button></div>
+<div id="cd">03:00</div>
+<div id="laser"></div>
+<div id="inkbar">
+  <button class="ik-c" data-cmd="ink-c0" style="--c:#e5132b" title="紅筆"></button>
+  <button class="ik-c" data-cmd="ink-c1" style="--c:#0b57e8" title="藍筆"></button>
+  <button class="ik-c" data-cmd="ink-c2" style="--c:#0e9f4a" title="綠筆"></button>
+  <button class="ik-c" data-cmd="ink-c3" style="--c:#16182a" title="黑筆"></button>
+  <button class="ik-c" data-cmd="ink-c4" style="--c:#ffd000" title="螢光筆（半透明）"></button>
+  <span class="ik-sep"></span>
+  <button class="ik-w" data-cmd="ink-w0" title="細"><i style="height:3px"></i></button>
+  <button class="ik-w" data-cmd="ink-w1" title="粗"><i style="height:7px"></i></button>
+  <span class="ik-sep"></span>
+  <button data-cmd="ink-erase" id="inkErase" title="橡皮擦：碰到哪一筆就擦掉整筆（E）">橡皮擦</button>
+  <button data-cmd="ink-undo" title="復原上一個動作（Z）">復原</button>
+  <button data-cmd="ink-clear" title="清除這一頁的註記">清本頁</button>
+  <span class="ik-more"><button data-cmd="ink-more" title="隱藏、匯出、匯入、清除整份">更多</button>
+    <div id="inkmenu">
+      <button data-cmd="ink-hide" id="inkHide">隱藏註記</button>
+      <button data-cmd="ink-export">匯出註記檔</button>
+      <button data-cmd="ink-import">匯入註記檔</button>
+      <button data-cmd="ink-flip" id="inkFlip">工具列移到上方</button>
+      <button class="ik-danger" data-cmd="ink-clearall" id="inkClearAll">清除整份</button>
+    </div>
+  </span>
+  <button data-cmd="ink" title="關閉畫筆，註記會留著（D）">✕</button>
+</div>
+<input type="file" id="inkfile" accept=".json,application/json" style="display:none">
+<div id="blackout">按 B 鍵恢復畫面</div>
+</div><!-- /stage -->
+
+<div id="stepbar">
+  <span>步驟</span><span class="dots" id="sbDots"></span><span id="sbTxt"></span>
+  <span class="keys"><kbd>→</kbd>下一步 <kbd>←</kbd>上一步 <kbd>T</kbd>學生模式 <kbd>P</kbd>投影視窗 <kbd>C</kbd>倒數計時 <kbd>B</kbd>黑幕 <kbd>L</kbd>雷射筆 <kbd>D</kbd>畫筆</span>
+</div>
+
+<aside id="panel">
+  <div class="p-top">
+    <span class="p-timer" id="pTimer">00:00</span>
+    <button class="pbtn" data-cmd="timer" id="pTimerBtn" title="暫停／繼續計時">⏸ 暫停</button>
+    <button class="pbtn" data-cmd="timer-reset" title="計時歸零（R）">↺ 歸零</button>
+    <span class="p-clock" id="pClock">--:--</span>
+  </div>
+  <div class="p-pos">第 <b id="pNum">1</b> / <span id="pTot">1</span> 頁　<span id="pPart"></span></div>
+  <div class="p-sub">下一頁預覽</div>
+  <div class="p-next"><div class="thumbbox" id="pThumb"></div><div class="p-nexttitle" id="pNextTitle"></div></div>
+  <div class="p-sub">講稿重點・提問</div>
+  <div class="p-notes" id="pNotes"></div>
+  <div class="p-btns">
+    <button class="pbtn" data-cmd="peer" title="另開學生投影視窗（P）">🖥 開啟學生投影視窗</button>
+    <button class="pbtn" data-cmd="ink" title="畫筆（D）">✎ 畫筆</button>
+    <button class="pbtn" data-cmd="cd" title="倒數計時（C）">⏱ 倒數計時</button>
+    <button class="pbtn" data-cmd="toc" title="目錄（O）">☰ 目錄</button>
+    <button class="pbtn" data-cmd="print" title="列印整份（Ctrl+P）">🖨 列印</button>
+    <button class="pbtn" data-cmd="font-" title="講稿字級縮小">A−</button>
+    <button class="pbtn" data-cmd="font+" title="講稿字級放大">A＋</button>
+    <button class="pbtn" data-cmd="mode" title="切換到學生模式（T）">👀 學生模式</button>
+  </div>
+</aside>
+</div><!-- /app -->
+
+<div class="overlay" id="help"><div class="ov-card">
+  <h3>⌨️ 操作說明（快捷鍵）</h3>
+  <div class="keys-grid">
+    <span><kbd>→</kbd> <kbd>↓</kbd> <kbd>空白</kbd> <kbd>PgDn</kbd> <kbd>Enter</kbd></span><span>下一步／下一頁</span>
+    <span><kbd>←</kbd> <kbd>↑</kbd> <kbd>PgUp</kbd> <kbd>Backspace</kbd></span><span>上一步／上一頁</span>
+    <span><kbd>Home</kbd> <kbd>End</kbd></span><span>第一頁／最後一頁</span>
+    <span><kbd>數字</kbd> + <kbd>Enter</kbd></span><span>跳到指定頁碼</span>
+    <span><kbd>T</kbd></span><span>切換「老師講解模式」／「學生觀看模式」</span>
+    <span><kbd>F</kbd></span><span>全螢幕</span>
+    <span><kbd>O</kbd></span><span>目錄（點選跳頁）</span>
+    <span><kbd>P</kbd></span><span>另開學生投影視窗（雙螢幕同步）</span>
+    <span><kbd>B</kbd> 或 <kbd>.</kbd></span><span>黑幕（暫停投影畫面）</span>
+    <span><kbd>L</kbd></span><span>雷射筆（滑鼠變紅點）</span>
+    <span><kbd>D</kbd></span><span>畫筆（再按一次關閉，註記會留著）</span>
+    <span><kbd>E</kbd> <kbd>Z</kbd></span><span>畫筆的橡皮擦、復原</span>
+    <span><kbd>Ctrl</kbd> + <kbd>P</kbd></span><span>列印整份（每頁一張：最後一步＋註記）</span>
+    <span><kbd>C</kbd></span><span>倒數計時，讓學生思考（開始／停止）</span>
+    <span><kbd>R</kbd></span><span>講課計時歸零</span>
+    <span><kbd>?</kbd> 或 <kbd>H</kbd></span><span>開啟／關閉本說明</span>
+    <span><kbd>Esc</kbd></span><span>關閉視窗、結束黑幕</span>
+  </div>
+  <p style="font-size:15px;color:#5d6380;margin:14px 0 0">💡 老師講解模式會顯示講稿重點、提問、下一頁預覽與計時；學生觀看模式是乾淨的投影畫面。<br>雙螢幕上課：在老師模式按 <kbd>P</kbd> 開啟學生視窗，把它拖到投影機畫面並按 <kbd>F</kbd> 全螢幕，兩個視窗會同步換頁、同步滑桿與雷射筆。<br>數學式以 KaTeX 排版（需連網載入）。</p>
+</div></div>
+
+<div class="overlay" id="toc"><div class="ov-card" style="width:880px">
+  <h3>☰ 目錄</h3>
+  <div id="tocBody"></div>
+</div></div>
+<div id="toast"></div>
+<div id="jump"></div>
+<script>
+'use strict';
+/* =====================================================================
+   簡報引擎：逐步出現、繪圖、動畫、模式切換、雙視窗同步
+   ===================================================================== */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const NS='http://www.w3.org/2000/svg';
+function S(tag,a,p){const e=document.createElementNS(NS,tag);if(a)for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function E(tag,a,html,p){const e=document.createElement(tag);if(a)for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);if(html!=null)e.innerHTML=html;if(p)p.appendChild(e);return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const Ease={
+  io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+  out:t=>1-Math.pow(1-t,3),
+  lin:t=>t,
+  back:t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);}
+};
+const COL={blue:'#1f6fd1',red:'#d6334a',green:'#2a9d5c',black:'#272a3a',orange:'#e07b00',pur:'#6a4bc4',teal:'#1c86a3',gray:'#9aa0b5',light:'#c9cede',gold:'#e6a817'};
+function num(v,d){d=d==null?2:d;if(Math.abs(v)<1e-12)v=0;const s=Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):String(+v.toFixed(d));return s.replace('-','−');}
+
+/* ---------- 數學式（KaTeX；離線時退回簡易文字） ---------- */
+const TEXOPT={delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:false};
+function texPlain(s){
+  const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺','n':'ⁿ','(':'⁽',')':'⁾'};
+  const SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄'};
+  const sup=t=>Array.from(t).map(c=>SUP[c]||c).join(''), sub=t=>Array.from(t).map(c=>SUB[c]||c).join('');
+  let t=s.replace(/\\(begin|end)\{[^}]*\}/g,'').replace(/\\text\{([^{}]*)\}/g,'$1').replace(/\\(?:color|textcolor)\{[^{}]*\}/g,'')
+    .replace(/\\(?:mathbf|boldsymbol|mathrm|boxed|overline)\{([^{}]*)\}/g,'$1').replace(/\\(?:underbrace|overbrace)\{([^{}]*)\}[_^]\{[^{}]*\}/g,'$1');
+  for(let i=0;i<4;i++)t=t.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>(a.length>1?'('+a+')':a)+'/'+(b.length>1?'('+b+')':b));
+  t=t.replace(/\^\{([^{}]*)\}/g,(m,a)=>sup(a)).replace(/\^(\\circ)/g,'°').replace(/\^(.)/g,(m,a)=>sup(a)).replace(/_\{([^{}]*)\}/g,(m,a)=>sub(a)).replace(/_(.)/g,(m,a)=>sub(a));
+  const MAP={'\\neq':'≠','\\ne':'≠','\\leq':'≤','\\le':'≤','\\geq':'≥','\\ge':'≥','\\lt':'<','\\gt':'>','\\times':'×','\\cdot':'·','\\approx':'≈','\\Rightarrow':'⇒','\\Longleftrightarrow':'⇔','\\Leftrightarrow':'⇔','\\to':'→','\\pm':'±','\\Gamma':'Γ','\\alpha':'α','\\circ':'°','\\infty':'∞','\\quad':'  ','\\qquad':'    ','\\left':'','\\right':'','\\big':'','\\Big':'','\\displaystyle':'','\\phantom':'','\\ldots':'…','\\cdots':'⋯'};
+  t=t.replace(/\\[a-zA-Z]+/g,m=>MAP[m]!==undefined?MAP[m]:'').replace(/\\[,;!: ]/g,' ').replace(/\\\\/g,'；').replace(/\\([{}])/g,'$1').replace(/[{}&]/g,'').replace(/-/g,'−');
+  return t;
+}
+function texFallbackIn(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  while(w.nextNode()){const n=w.currentNode;if(n.nodeValue.indexOf('$')>=0&&!n.parentNode.closest('script,style,svg,.texfb'))nodes.push(n);}
+  nodes.forEach(n=>{
+    const parts=n.nodeValue.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g),fr=document.createDocumentFragment();
+    parts.forEach(p=>{
+      if(/^\$[\s\S]*\$$/.test(p)&&p.length>1){const d=p.startsWith('$$');const sp=E(d?'div':'span',{class:'texfb'+(d?' disp':'')});sp.textContent=texPlain(p.replace(/^\$\$?|\$\$?$/g,''));fr.appendChild(sp);}
+      else fr.appendChild(document.createTextNode(p));
+    });
+    n.parentNode.replaceChild(fr,n);
+  });
+}
+function renderMath(root){
+  if(window.renderMathInElement){try{renderMathInElement(root,TEXOPT);return true;}catch(e){console.warn(e);}}
+  texFallbackIn(root);return false;
+}
+function tex(el,s,disp){
+  if(window.katex){try{katex.render(s,el,{throwOnError:false,strict:false,displayMode:!!disp});return;}catch(e){}}
+  el.textContent=texPlain(s);el.classList.add('texfb');
+}
+
+/* ---------- 補間動畫（可隨換頁立即結束） ---------- */
+function tween(c,dur,fn,o){
+  o=o||{};const ease=o.ease||Ease.io,delay=o.delay||0,job={done:false};
+  fn(0);c.jobs.add(job);
+  return new Promise(res=>{
+    job.finish=()=>{if(job.done)return;job.done=true;c.jobs.delete(job);fn(1);res();};
+    const t0=performance.now()+delay;
+    const fr=now=>{if(job.done)return;const t=(now-t0)/dur;if(t>=1){job.finish();return;}if(t>0)fn(ease(t));requestAnimationFrame(fr);};
+    requestAnimationFrame(fr);
+  });
+}
+
+/* ---------- 曲線取樣（超出畫面的部分切斷，交給 SVG 裁切） ---------- */
+function samplePath(f,a,b,n,X,Y,ymin,ymax){
+  const span=ymax-ymin,lo=ymin-span*.02,hi=ymax+span*.02,cl=v=>clamp(v,ymin-span*4,ymax+span*4);
+  let d='',pp=null,pin=false;
+  for(let i=0;i<=n;i++){
+    const x=a+(b-a)*i/n,y=f(x);
+    if(!isFinite(y)){pp=null;pin=false;continue;}
+    const P=X(x).toFixed(2)+' '+Y(cl(y)).toFixed(2),inn=y>=lo&&y<=hi;
+    if(inn)d+=pin?'L'+P:(pp?'M'+pp+'L'+P:'M'+P);
+    else if(pin)d+='L'+P;
+    pp=P;pin=inn;
+  }
+  return d;
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+
+/* =====================================================================
+   Plot：靜態座標系＋分步驟出現的圖層
+   ===================================================================== */
+class Plot{
+  constructor(host,o){
+    this.o=o=Object.assign({w:520,h:440,xmin:-5,xmax:5,ymin:-5,ymax:5,gx:1,gy:1,tx:1,ty:1,grid:true,axes:true,nums:true,origin:true,xl:'x',yl:'y',fs:17,ax:'#4a4f66',gc:'#e1e7f1'},o);
+    this.wrap=E('div',{class:'pw'+(o.cls?' '+o.cls:'')},null,host);
+    this.wrap.style.width=o.w+'px';this.wrap.style.height=o.h+'px';
+    this.svg=S('svg',{class:'plot',viewBox:`0 0 ${o.w} ${o.h}`,width:o.w,height:o.h},this.wrap);
+    this.gb=S('g',null,this.svg);this.g=S('g',null,this.svg);this.layers=[];
+    this.frame();
+  }
+  get sx(){return this.o.w/(this.o.xmax-this.o.xmin);}
+  get sy(){return this.o.h/(this.o.ymax-this.o.ymin);}
+  X(x){return (x-this.o.xmin)*this.sx;}
+  Y(y){return this.o.h-(y-this.o.ymin)*this.sy;}
+  ix(px){return this.o.xmin+px/this.sx;}
+  iy(py){return this.o.ymin+(this.o.h-py)/this.sy;}
+  frame(){
+    const o=this.o,g=this.gb;g.innerHTML='';
+    const ticks=(a,b,s)=>{const r=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9;v+=s)r.push(+v.toFixed(6));return r;};
+    if(o.grid){
+      for(const x of ticks(o.xmin,o.xmax,o.gx))S('line',{x1:this.X(x),y1:0,x2:this.X(x),y2:o.h,stroke:o.gc,'stroke-width':1},g);
+      for(const y of ticks(o.ymin,o.ymax,o.gy))S('line',{x1:0,y1:this.Y(y),x2:o.w,y2:this.Y(y),stroke:o.gc,'stroke-width':1},g);
+    }
+    if(!o.axes)return;
+    const y0=this.Y(0),x0=this.X(0),hasX=o.ymin<=0&&o.ymax>=0,hasY=o.xmin<=0&&o.xmax>=0;
+    if(hasX){S('line',{x1:0,y1:y0,x2:o.w-3,y2:y0,stroke:o.ax,'stroke-width':1.7},g);S('path',{d:`M${o.w-1} ${y0}l-13 -5.5v11z`,fill:o.ax},g);if(o.xl)S('text',{x:o.w-6,y:y0-11,class:'axl','text-anchor':'end'},g).textContent=o.xl;}
+    if(hasY){S('line',{x1:x0,y1:o.h,x2:x0,y2:3,stroke:o.ax,'stroke-width':1.7},g);S('path',{d:`M${x0} 1l-5.5 13h11z`,fill:o.ax},g);if(o.yl)S('text',{x:x0+11,y:17,class:'axl'},g).textContent=o.yl;}
+    if(o.nums){
+      if(hasX)for(const x of ticks(o.xmin,o.xmax,o.tx)){if(Math.abs(x)<1e-9||this.X(x)>o.w-20||this.X(x)<8)continue;S('line',{x1:this.X(x),y1:y0-4,x2:this.X(x),y2:y0+4,stroke:o.ax,'stroke-width':1.5},g);S('text',{x:this.X(x),y:y0+o.fs+4,class:'num','text-anchor':'middle','font-size':o.fs},g).textContent=num(x);}
+      if(hasY)for(const y of ticks(o.ymin,o.ymax,o.ty)){if(Math.abs(y)<1e-9||this.Y(y)<20||this.Y(y)>o.h-8)continue;S('line',{x1:x0-4,y1:this.Y(y),x2:x0+4,y2:this.Y(y),stroke:o.ax,'stroke-width':1.5},g);S('text',{x:x0-8,y:this.Y(y)+o.fs*.36,class:'num','text-anchor':'end','font-size':o.fs},g).textContent=num(y);}
+    }
+    if(o.origin&&hasX&&hasY)S('text',{x:x0-6,y:y0+o.fs+5,class:'axl','text-anchor':'end'},g).textContent='O';
+  }
+  path(f,a,b,n){return samplePath(f,a,b,n||Math.max(240,Math.round(this.o.w*1.3)),x=>this.X(x),y=>this.Y(y),this.o.ymin,this.o.ymax);}
+  reg(el,o,def){if(o&&o.step!=null)this.layers.push(Object.assign({anim:def},o,{el}));return el;}
+  /* --- 圖形元素 --- */
+  curve(f,o){o=o||{};const dom=o.dom||[this.o.xmin,this.o.xmax];
+    const p=S('path',{d:this.path(f,dom[0],dom[1],o.n),fill:'none',stroke:o.color||COL.blue,'stroke-width':o.w||4,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':o.dash,opacity:o.op},o.g||this.g);
+    p._f=f;p._dom=dom;return this.reg(p,o,'draw');}
+  update(p,f,dom){if(f)p._f=f;if(dom)p._dom=dom;p.setAttribute('d',this.path(p._f,p._dom[0],p._dom[1]));}
+  pt(x,y,o){o=o||{};const r=o.r||6.5;
+    const c=S('circle',{cx:this.X(x),cy:this.Y(y),r,fill:o.color||COL.black,stroke:o.stroke||'#fff','stroke-width':o.sw!=null?o.sw:2.2},o.g||this.g);
+    c.dataset.r=r;this.reg(c,o,'pop');
+    if(o.label!=null){const lo=Object.assign({dy:-24},o.lo||{});c._lab=this.lab(x,y,o.label,Object.assign({},lo,{step:o.step,hide:o.hide,anim:'fade',delay:(o.delay||0)+150,color:o.lcolor}));}
+    return c;}
+  move(c,x,y){c.setAttribute('cx',this.X(x));c.setAttribute('cy',this.Y(y));}
+  pts(list,o){o=o||{};const g=S('g',null,o.g||this.g),r=o.r||6;
+    g._c=list.map(([x,y])=>{const c=S('circle',{cx:this.X(x),cy:this.Y(y),r,fill:o.color||COL.black,stroke:'#fff','stroke-width':2},g);c.dataset.r=r;return c;});
+    return this.reg(g,o,'pops');}
+  lab(x,y,html,o){o=o||{};const d=E('div',{class:'pl'+(o.cls?' '+o.cls:''),'data-at':o.at||'c'},html,this.wrap);
+    this.place(d,x,y,o);if(o.color)d.style.color=o.color;if(o.fs)d.style.fontSize=o.fs+'px';return this.reg(d,o,'fade');}
+  place(d,x,y,o){o=o||{};d.style.left=((this.X(x)+(o.dx||0))/this.o.w*100)+'%';d.style.top=((this.Y(y)+(o.dy||0))/this.o.h*100)+'%';}
+  seg(x1,y1,x2,y2,o){o=o||{};const l=S('line',{x1:this.X(x1),y1:this.Y(y1),x2:this.X(x2),y2:this.Y(y2),stroke:o.color||COL.gray,'stroke-width':o.w||2.5,'stroke-dasharray':o.dash,'stroke-linecap':'round',opacity:o.op},o.g||this.g);return this.reg(l,o,'fade');}
+  setSeg(l,x1,y1,x2,y2){l.setAttribute('x1',this.X(x1));l.setAttribute('y1',this.Y(y1));l.setAttribute('x2',this.X(x2));l.setAttribute('y2',this.Y(y2));}
+  poly(pts,o){o=o||{};const d=pts.map((p,i)=>(i?'L':'M')+this.X(p[0]).toFixed(2)+' '+this.Y(p[1]).toFixed(2)).join('')+(o.close?'Z':'');
+    const p=S('path',{d,fill:o.fill||'none',stroke:o.color||COL.black,'stroke-width':o.w||4,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':o.dash,opacity:o.op},o.g||this.g);return this.reg(p,o,'draw');}
+  arrow(x1,y1,x2,y2,o){o=o||{};const g=S('g',null,o.g||this.g);const X1=this.X(x1),Y1=this.Y(y1),X2=this.X(x2),Y2=this.Y(y2),col=o.color||COL.red,w=o.w||3.2,hl=o.head||14,an=Math.atan2(Y2-Y1,X2-X1);
+    S('line',{x1:X1,y1:Y1,x2:X2-hl*.8*Math.cos(an),y2:Y2-hl*.8*Math.sin(an),stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-dasharray':o.dash},g);
+    S('path',{d:`M${X2} ${Y2}L${X2-hl*Math.cos(an-.42)} ${Y2-hl*Math.sin(an-.42)}L${X2-hl*Math.cos(an+.42)} ${Y2-hl*Math.sin(an+.42)}Z`,fill:col},g);
+    return this.reg(g,o,'fade');}
+  /* --- 圓 --- */
+  circ(cx,cy,r,o){o=o||{};const e=S('ellipse',{cx:this.X(cx),cy:this.Y(cy),rx:Math.abs(r*this.sx),ry:Math.abs(r*this.sy),fill:o.fill||'none',stroke:o.color||COL.blue,'stroke-width':o.w||4,'stroke-dasharray':o.dash,opacity:o.op},o.g||this.g);e._r=r;return this.reg(e,o,'fade');}
+  setCirc(e,cx,cy,r){e.setAttribute('cx',this.X(cx));e.setAttribute('cy',this.Y(cy));
+    if(r!=null){e._r=r;e.setAttribute('rx',Math.abs(r*this.sx));e.setAttribute('ry',Math.abs(r*this.sy));}}
+  /* 直線 ax+by+c=0：自動切在視窗邊界 */
+  line(a,b,cc,o){o=o||{};const X0=this.o.xmin,X1=this.o.xmax,Y0=this.o.ymin,Y1=this.o.ymax;
+    const ps=[];
+    if(Math.abs(b)>1e-12){const f=x=>-(a*x+cc)/b;
+      for(const x of [X0,X1]){const y=f(x);if(y>=Y0-1e-9&&y<=Y1+1e-9)ps.push([x,y]);}}
+    if(Math.abs(a)>1e-12){const g=y=>-(b*y+cc)/a;
+      for(const y of [Y0,Y1]){const x=g(y);if(x>=X0-1e-9&&x<=X1+1e-9)ps.push([x,y]);}}
+    const u=[];for(const p of ps){if(!u.some(q=>Math.abs(q[0]-p[0])<1e-9&&Math.abs(q[1]-p[1])<1e-9))u.push(p);}
+    if(u.length<2)return this.seg(0,0,0,0,Object.assign({},o,{op:0}));
+    return this.seg(u[0][0],u[0][1],u[1][0],u[1][1],o);}
+  setLine(l,a,b,cc){const X0=this.o.xmin,X1=this.o.xmax,Y0=this.o.ymin,Y1=this.o.ymax,ps=[];
+    if(Math.abs(b)>1e-12){const f=x=>-(a*x+cc)/b;
+      for(const x of [X0,X1]){const y=f(x);if(y>=Y0-1e-9&&y<=Y1+1e-9)ps.push([x,y]);}}
+    if(Math.abs(a)>1e-12){const g=y=>-(b*y+cc)/a;
+      for(const y of [Y0,Y1]){const x=g(y);if(x>=X0-1e-9&&x<=X1+1e-9)ps.push([x,y]);}}
+    const u=[];for(const p of ps){if(!u.some(q=>Math.abs(q[0]-p[0])<1e-9&&Math.abs(q[1]-p[1])<1e-9))u.push(p);}
+    if(u.length>=2)this.setSeg(l,u[0][0],u[0][1],u[1][0],u[1][1]);}
+  /* 直角記號：在 (x,y) 處，兩個單位方向 u、v 之間畫一個小方框 */
+  rang(x,y,u,v,o){o=o||{};const s=o.size||13,Xc=this.X(x),Yc=this.Y(y);
+    const nz=w=>{const dx=w[0]*this.sx,dy=-w[1]*this.sy,L=Math.hypot(dx,dy)||1;return [dx/L,dy/L];};
+    const A=nz(u),B=nz(v);
+    const d=`M${Xc+A[0]*s} ${Yc+A[1]*s}L${Xc+(A[0]+B[0])*s} ${Yc+(A[1]+B[1])*s}L${Xc+B[0]*s} ${Yc+B[1]*s}`;
+    const p=S('path',{d,fill:'none',stroke:o.color||COL.gray,'stroke-width':o.w||2.2},o.g||this.g);return this.reg(p,o,'fade');}
+  rect(x1,y1,x2,y2,o){o=o||{};const r=S('rect',{x:Math.min(this.X(x1),this.X(x2)),y:Math.min(this.Y(y1),this.Y(y2)),width:Math.abs(this.X(x2)-this.X(x1)),height:Math.abs(this.Y(y2)-this.Y(y1)),fill:o.fill||'rgba(31,111,209,.09)'},o.g||this.g);return this.reg(r,o,'fade');}
+  group(o){o=o||{};const g=S('g',null,o.g||this.g);return this.reg(g,o,'fade');}
+  /* --- 拖曳 --- */
+  drag(handle,cb,o){o=o||{};const svg=this.svg;let on=false;handle.classList.add('drag');
+    const toData=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+      let x=this.ix(q.x),y=this.iy(q.y);if(o.snap){x=Math.round(x/o.snap)*o.snap;y=Math.round(y/o.snap)*o.snap;}
+      return [clamp(x,o.xmin!=null?o.xmin:this.o.xmin,o.xmax!=null?o.xmax:this.o.xmax),clamp(y,o.ymin!=null?o.ymin:this.o.ymin,o.ymax!=null?o.ymax:this.o.ymax)];};
+    handle.addEventListener('pointerdown',e=>{on=true;try{handle.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();e.stopPropagation();});
+    handle.addEventListener('pointermove',e=>{if(!on)return;const [x,y]=toData(e);cb(x,y);});
+    const up=()=>{on=false;};handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);}
+  /* --- 依步驟顯示圖層 --- */
+  render(k,anim,c){
+    for(const L of this.layers){
+      const vis=k>=L.step&&(L.hide==null||k<L.hide);
+      L.el.style.display=vis?'':'none';
+      if(!vis)continue;
+      if(anim&&L.step===k&&L.anim!=='none')this.play(L,c);else this.fin(L);
+    }
+  }
+  dpaths(el){const t=el.tagName;return (t==='path'||t==='line')?[el]:$$('path,line',el);}
+  play(L,c){
+    const el=L.el,delay=L.delay||0,D={draw:1300,pop:450,pops:380,fade:600,rot:1700,shift:1900,flip:1500},dur=L.dur||D[L.anim]||700;
+    switch(L.anim){
+      case 'draw':this.dpaths(el).forEach(p=>{const len=Math.max(1,p.getTotalLength());p.style.strokeDasharray=len+' '+len;
+        tween(c,dur,t=>{p.style.strokeDashoffset=len*(1-t);if(t>=1){p.style.strokeDasharray='';p.style.strokeDashoffset='';}},{delay,ease:L.ease||Ease.io});});break;
+      case 'fade':tween(c,dur,t=>{el.style.opacity=t>=1?'':t;},{delay,ease:Ease.out});break;
+      case 'pop':case 'pops':(el._c||[el]).forEach((ci,ix)=>{const r=+ci.dataset.r;tween(c,dur,t=>ci.setAttribute('r',Math.max(0,r*t)),{delay:delay+(L.anim==='pops'?ix*(L.stagger||140):0),ease:Ease.back});});break;
+      case 'rot':{const px=this.X(L.center[0]),py=this.Y(L.center[1]),deg=L.deg||180;tween(c,dur,t=>el.setAttribute('transform',`rotate(${deg*t} ${px} ${py})`),{delay});break;}
+      case 'shift':{const dx=L.by[0],dy=L.by[1],DX=dx*this.sx,DY=-dy*this.sy,two=dx&&dy;
+        tween(c,dur,t=>{const a=two?Ease.io(clamp(t*2,0,1)):Ease.io(t),b=two?Ease.io(clamp(t*2-1,0,1)):Ease.io(t);el.setAttribute('transform',`translate(${DX*a} ${DY*b})`);},{delay,ease:Ease.lin});break;}
+      case 'flip':{const px=this.X(L.axis);tween(c,dur,t=>el.setAttribute('transform',`translate(${px} 0) scale(${1-2*t} 1) translate(${-px} 0)`),{delay});break;}
+      case 'fn':L.play(c,dur,delay);break;
+    }
+  }
+  fin(L){
+    const el=L.el;el.style.opacity='';
+    switch(L.anim){
+      case 'draw':this.dpaths(el).forEach(p=>{p.style.strokeDasharray='';p.style.strokeDashoffset='';});break;
+      case 'pop':case 'pops':(el._c||[el]).forEach(ci=>ci.setAttribute('r',ci.dataset.r));break;
+      case 'rot':el.setAttribute('transform',`rotate(${L.deg||180} ${this.X(L.center[0])} ${this.Y(L.center[1])})`);break;
+      case 'shift':el.setAttribute('transform',`translate(${L.by[0]*this.sx} ${-L.by[1]*this.sy})`);break;
+      case 'flip':{const px=this.X(L.axis);el.setAttribute('transform',`translate(${px} 0) scale(-1 1) translate(${-px} 0)`);break;}
+      case 'fn':if(L.fin)L.fin();break;
+    }
+  }
+}
+
+/* =====================================================================
+   DynPlot：可縮放視窗的座標系（拉遠／拉近用），每次重畫
+   ===================================================================== */
+class DynPlot{
+  constructor(host,o){
+    this.o=o=Object.assign({w:400,h:300,grid:true,nums:true,fs:13,ax:'#4a4f66',gc:'#e3e8f1'},o);
+    this.wrap=E('div',{class:'pw'+(o.cls?' '+o.cls:'')},null,host);this.wrap.style.width=o.w+'px';this.wrap.style.height=o.h+'px';
+    this.svg=S('svg',{class:'plot',viewBox:`0 0 ${o.w} ${o.h}`,width:o.w,height:o.h},this.wrap);
+    this.items=[];
+  }
+  add(it){this.items.push(it);return it;}
+  draw(win){
+    const o=this.o,svg=this.svg,{xmin,xmax,ymin,ymax}=win;this.win=win;svg.innerHTML='';
+    const X=x=>(x-xmin)/(xmax-xmin)*o.w,Y=y=>o.h-(y-ymin)/(ymax-ymin)*o.h;
+    const sx=niceStep((xmax-xmin)/(o.tickN||6)),sy=niceStep((ymax-ymin)/(o.tickN||6));
+    const ticks=(a,b,s)=>{const r=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)r.push(v);return r.slice(0,60);};
+    const dec=s=>Math.max(0,-Math.floor(Math.log10(s)+1e-9));
+    if(o.grid){for(const x of ticks(xmin,xmax,sx))S('line',{x1:X(x),y1:0,x2:X(x),y2:o.h,stroke:o.gc},svg);for(const y of ticks(ymin,ymax,sy))S('line',{x1:0,y1:Y(y),x2:o.w,y2:Y(y),stroke:o.gc},svg);}
+    const hasX=ymin<=0&&ymax>=0,hasY=xmin<=0&&xmax>=0,y0=Y(0),x0=X(0);
+    if(hasX){S('line',{x1:0,y1:y0,x2:o.w-3,y2:y0,stroke:o.ax,'stroke-width':1.6},svg);S('path',{d:`M${o.w-1} ${y0}l-11 -5v10z`,fill:o.ax},svg);}
+    if(hasY){S('line',{x1:x0,y1:o.h,x2:x0,y2:3,stroke:o.ax,'stroke-width':1.6},svg);S('path',{d:`M${x0} 1l-5 11h10z`,fill:o.ax},svg);}
+    if(o.nums){
+      const fx=v=>num(+v.toFixed(dec(sx)),dec(sx)),fy=v=>num(+v.toFixed(dec(sy)),dec(sy));
+      const ly=hasX?y0+o.fs+3:o.h-5,lx=hasY?x0-6:o.w-6;
+      for(const x of ticks(xmin,xmax,sx)){if(Math.abs(x)<sx/1e6&&hasY)continue;const px=X(x);if(px<14||px>o.w-22)continue;S('text',{x:px,y:ly,class:'num','text-anchor':'middle','font-size':o.fs},svg).textContent=fx(x);}
+      for(const y of ticks(ymin,ymax,sy)){if(Math.abs(y)<sy/1e6&&hasX)continue;const py=Y(y);if(py<14||py>o.h-16)continue;S('text',{x:lx,y:py+o.fs*.36,class:'num','text-anchor':'end','font-size':o.fs},svg).textContent=fy(y);}
+    }
+    for(const it of this.items){
+      if(it.hidden)continue;
+      if(it.type==='curve')S('path',{d:samplePath(it.f,xmin,xmax,it.n||500,X,Y,ymin,ymax),fill:'none',stroke:it.color||COL.blue,'stroke-width':it.w||4,'stroke-dasharray':it.dash,'stroke-linecap':'round'},svg);
+      else if(it.type==='pt'){const px=X(it.x),py=Y(it.y);if(px>-20&&px<o.w+20&&py>-20&&py<o.h+20)S('circle',{cx:px,cy:py,r:it.r||6,fill:it.color||COL.black,stroke:'#fff','stroke-width':2},svg);}
+    }
+  }
+}
+
+/* =====================================================================
+   每一頁的狀態（Ctx）
+   ===================================================================== */
+const CTRL={};
+class Ctx{
+  constructor(el,i){
+    this.el=el;this.i=i;this.jobs=new Set();this.plots=[];this.controls=[];this.loops=[];this.steps=0;this.k=0;this.active=false;
+    this.ctrl=CTRL[el.dataset.ctrl]||{};
+  }
+  q(s){return this.el.querySelector(s);}
+  plot(sel,o){const host=typeof sel==='string'?this.q(sel):sel;const P=new Plot(host,o);this.plots.push(P);return P;}
+  dyn(sel,o){const host=typeof sel==='string'?this.q(sel):sel;return new DynPlot(host,o);}
+  tween(d,f,o){return tween(this,d,f,o);}
+  finish(){Array.from(this.jobs).forEach(j=>j.finish());}
+  loop(f){this.loops.push(f);}
+  render(k,anim){this.plots.forEach(P=>P.render(k,anim,this));if(this.ctrl.step)this.ctrl.step(this,k,anim);}
+  slider(host,o,cb){
+    if(typeof host==='string')host=this.q(host);
+    const w=E('label',{class:'sl'},`<span class="sl-n${/[一-鿿]/.test(o.label)?' t':''}">${o.label}</span>`,host);
+    const inp=E('input',{type:'range',min:o.min,max:o.max,step:o.step||0.1,value:o.value},null,w);
+    const out=E('output',null,'',w),j=this.controls.length,fmt=o.fmt||(v=>num(v));
+    const ctl={el:inp,get v(){return +inp.value;},init:o.value};
+    const upd=remote=>{out.textContent=fmt(+inp.value);cb&&cb(+inp.value);if(!remote)Peer.send({t:'ctl',i:this.i,j,v:+inp.value});};
+    inp.addEventListener('input',()=>upd(false));
+    inp.addEventListener('change',()=>inp.blur());
+    ctl.set=(v,remote)=>{inp.value=v;upd(remote);};
+    ctl.reset=()=>{inp.value=o.value;out.textContent=fmt(+o.value);};
+    out.textContent=fmt(+o.value);this.controls.push(ctl);return ctl;
+  }
+  button(host,label,cb,cls){
+    if(typeof host==='string')host=this.q(host);
+    const b=E('button',{class:cls||'btn',type:'button'},label,host),j=this.controls.length;
+    b.addEventListener('click',()=>{b.blur();cb();Peer.send({t:'btn',i:this.i,j});});
+    this.controls.push({el:b,set:()=>cb()});return b;
+  }
+  dragCtl(P,handle,cb,o){
+    const j=this.controls.length;
+    this.controls.push({set:(v)=>cb(v[0],v[1])});
+    P.drag(handle,(x,y)=>{cb(x,y);Peer.send({t:'ctl',i:this.i,j,v:[x,y]});},o);
+  }
+}
+
+/* =====================================================================
+   App：換頁、模式、面板、鍵盤
+   ===================================================================== */
+const App={i:0,k:0,mode:'student',ctx:[],timer:{start:0,acc:0,run:false},cd:{end:0,dur:0,on:false},laser:false,black:false,jump:'',nfs:17};
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+
+const Peer={
+  w:null,remote:false,
+  send(m){if(this.remote)return;try{if(this.w&&!this.w.closed)this.w.postMessage(Object.assign({polydiv:1},m),'*');}catch(e){}},
+  open(){
+    const base=location.href.split('#')[0].split('?')[0];
+    try{this.w=window.open(base+'?m=s&peer=1#/'+(App.i+1)+'/'+App.k,'polydiv_student','width=1280,height=760');}catch(e){this.w=null;}
+    if(!this.w){toast('瀏覽器阻擋了彈出視窗，請允許後再按 P');return;}
+    if(App.mode!=='teacher')setMode('teacher');
+    toast('已開啟學生投影視窗：拖到投影機畫面後按 F 全螢幕');
+  }
+};
+window.addEventListener('message',e=>{
+  const m=e.data;if(!m||!m.polydiv)return;
+  if(!Peer.w||Peer.w.closed)Peer.w=e.source;
+  Peer.remote=true;
+  try{
+    if(m.t==='hello'){Peer.remote=false;Peer.send({t:'go',i:App.i,k:App.k});Peer.send({t:'black',on:App.black});if(App.cd.on)Peer.send({t:'cd',end:App.cd.end,dur:App.cd.dur});Peer.send({t:'ink',a:'all',pages:Ink.pages});if(Ink.hid)Peer.send({t:'ink',a:'hide',on:true});return;}
+    if(m.t==='go')goTo(m.i,m.k);
+    else if(m.t==='ctl'||m.t==='btn'){const c=App.ctx[m.i];if(c&&c.controls[m.j])c.controls[m.j].set(m.v,true);}
+    else if(m.t==='black')setBlack(m.on);
+    else if(m.t==='cd'){if(m.end)startCD(m.dur,m.end);else stopCD();}
+    else if(m.t==='laser')showLaser(m.on,m.x,m.y);
+    else if(m.t==='ink')Ink.recv(m);
+  }finally{Peer.remote=false;}
+});
+
+function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+
+function setFrags(c,k){
+  c.frags.forEach(e=>{const s=e.dataset.step!=null?+e.dataset.step:0,h=e.dataset.hide!=null?+e.dataset.hide:Infinity;e.classList.toggle('on',k>=s);e.classList.toggle('gone',k>=h);});
+}
+function applyStep(c,k,anim){c.finish();c.k=k;setFrags(c,k);c.render(k,!!anim);}
+
+function show(i,k,dir){
+  i=clamp(i,0,App.ctx.length-1);
+  const old=App.ctx[App.i],c=App.ctx[i];
+  if(old&&old!==c){old.finish();old.active=false;old.el.classList.remove('active','in-f','in-b');if(old.ctrl.leave)old.ctrl.leave(old);}
+  App.i=i;App.k=k=clamp(k,0,c.steps);
+  c.el.classList.remove('in-f','in-b');c.el.classList.add('active');
+  if(dir){void c.el.offsetWidth;c.el.classList.add(dir==='f'?'in-f':'in-b');}
+  const was=c.active;c.active=true;
+  applyStep(c,k,dir==='f'&&k===0);
+  if(!was&&c.ctrl.enter)c.ctrl.enter(c,dir);
+  afterChange();
+}
+function goTo(i,k){
+  if(i===App.i){const c=App.ctx[i];k=clamp(k,0,c.steps);if(k!==App.k){const fw=k===App.k+1;App.k=k;applyStep(c,k,fw);afterChange();}}
+  else show(i,k,i>App.i?'f':'b');
+}
+function next(){
+  const c=App.ctx[App.i];
+  if(App.k<c.steps){App.k++;applyStep(c,App.k,true);afterChange();}
+  else if(App.i<App.ctx.length-1)show(App.i+1,0,'f');
+}
+function prev(){
+  const c=App.ctx[App.i];
+  if(App.k>0){App.k--;applyStep(c,App.k,false);afterChange();}
+  else if(App.i>0)show(App.i-1,App.ctx[App.i-1].steps,'b');
+}
+
+function afterChange(){
+  const n=App.ctx.length,c=App.ctx[App.i];
+  $('#progress i').style.width=((App.i+(c.steps?App.k/(c.steps+1):0))/(n-1||1)*100)+'%';
+  try{history.replaceState(null,'',location.pathname+location.search+'#/'+(App.i+1)+(App.k?'/'+App.k:''));}catch(e){}
+  Peer.send({t:'go',i:App.i,k:App.k});
+  Ink.render();
+  updatePanel();
+  if(App.cd.on&&!App.cd.keep){}
+}
+
+/* ---------- 老師面板 ---------- */
+function updatePanel(){
+  const c=App.ctx[App.i],n=App.ctx.length;
+  $('#pNum').textContent=App.i+1;$('#pTot').textContent=n;$('#pPart').textContent=c.el.dataset.part||'';
+  const notes=c.q('aside.notes');$('#pNotes').innerHTML=notes?notes.innerHTML:'<p>（本頁無講稿）</p>';
+  // 步驟列
+  const dots=$('#sbDots');dots.innerHTML='';for(let s=1;s<=c.steps;s++)E('i',{class:s<=App.k?'on':''},null,dots);
+  const lab=c.labels[App.k]||'';
+  $('#sbTxt').innerHTML=c.steps?`${App.k}/${c.steps}　${App.k<c.steps?'下一步：<span class="nx">'+(lab||'顯示下一段')+'</span>':'<span class="nx">本頁已全部顯示，→ 下一頁</span>'}`:'<span class="nx">本頁沒有分段，→ 下一頁</span>';
+  // 下一頁預覽
+  const box=$('#pThumb');box.innerHTML='';
+  const nx=App.ctx[App.i+1];
+  if(nx&&nx.thumb){const t=nx.thumb.cloneNode(true);box.appendChild(t);fitThumb();$('#pNextTitle').textContent=(App.i+2)+'. '+nx.el.dataset.title;}
+  else{E('div',{class:'endcard'},'簡報結束 🎉',box);$('#pNextTitle').textContent='（最後一頁）';}
+}
+function fitThumb(){const box=$('#pThumb'),t=box.firstElementChild;if(t&&t.classList.contains('slide'))t.style.transform=`scale(${box.clientWidth/1280})`;}
+function buildThumbs(){
+  App.ctx.forEach(c=>{
+    try{
+      setFrags(c,c.steps);c.render(c.steps,false);c.finish();
+      const t=c.el.cloneNode(true);$$('aside.notes',t).forEach(x=>x.remove());$$('[id]',t).forEach(x=>x.removeAttribute('id'));
+      t.classList.add('active');t.classList.remove('in-f','in-b');c.thumb=t;
+      setFrags(c,0);c.render(0,false);c.finish();
+    }catch(e){console.warn('thumb',c.i,e);}
+  });
+}
+
+/* ---------- 模式、縮放 ---------- */
+function setMode(m,silent){
+  App.mode=m;const app=$('#app');app.classList.toggle('teacher',m==='teacher');app.classList.toggle('student',m!=='teacher');
+  store.set('polydiv-mode',m);
+  if(m==='teacher'&&!App.timer.run&&!App.timer.acc)timerToggle(true);
+  requestAnimationFrame(()=>{fit();updatePanel();});
+  if(!silent)toast(m==='teacher'?'老師講解模式（按 T 切回學生模式）':'學生觀看模式（按 T 切到老師模式）');
+}
+function fit(){
+  const st=$('#stage'),w=st.clientWidth,h=st.clientHeight,s=Math.min(w/1280,h/720);
+  $('#deck').style.transform=`scale(${s})`;App.scale=s;fitThumb();
+}
+
+/* ---------- 計時、時鐘、倒數 ---------- */
+function timerToggle(force){
+  const T=App.timer;const run=force!=null?force:!T.run;
+  if(run&&!T.run){T.start=Date.now();T.run=true;}else if(!run&&T.run){T.acc+=Date.now()-T.start;T.run=false;}
+  $('#pTimerBtn').textContent=T.run?'⏸ 暫停':'▶ 繼續';
+}
+function timerReset(){App.timer.acc=0;App.timer.start=Date.now();toast('講課計時已歸零');}
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function startCD(dur,end){App.cd={on:true,dur,end:end||Date.now()+dur*1000};$('#cd').classList.add('show');if(!end)Peer.send({t:'cd',end:App.cd.end,dur});tickCD();}
+function stopCD(){App.cd.on=false;$('#cd').classList.remove('show','warn','end');Peer.send({t:'cd',end:0});}
+function toggleCD(){if(App.cd.on)stopCD();else{const s=+(App.ctx[App.i].el.dataset.practice||180);startCD(s);toast('倒數計時 '+mmss(s*1000)+'（再按 C 停止）');}}
+function tickCD(){
+  if(!App.cd.on)return;const left=App.cd.end-Date.now(),el=$('#cd');
+  el.textContent=left>0?mmss(left):'時間到！';el.classList.toggle('warn',left>0&&left<=30000);el.classList.toggle('end',left<=0);
+}
+setInterval(()=>{
+  const T=App.timer,ms=T.acc+(T.run?Date.now()-T.start:0);$('#pTimer').textContent=mmss(ms);
+  const d=new Date();$('#pClock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  tickCD();
+},500);
+
+/* ---------- 畫筆：每頁一份，座標用投影片的 1280×720，所以縮放時筆跡不會錯位 ---------- */
+const INK_COL=['#e5132b','#0b57e8','#0e9f4a','#16182a','#ffd000'],INK_HI=4;
+const INK_W=[[4,8],[4,8],[4,8],[4,8],[20,36]];
+function inkClean(o){
+  const out=Object.create(null);if(!o||typeof o!=='object')return out;
+  for(const pid of Object.keys(o)){
+    if(!Array.isArray(o[pid]))continue;
+    const L=o[pid].filter(s=>s&&Array.isArray(s.p)&&s.p.length>=2&&s.p.length%2===0&&s.p.every(Number.isFinite))
+      .map(s=>({c:clamp(s.c|0,0,INK_COL.length-1),w:s.w===1?1:0,p:s.p}));
+    if(L.length)out[pid]=L;
+  }
+  return out;
+}
+function inkPath(p){
+  const r=v=>Math.round(v*10)/10,n=p.length;
+  let d='M'+p[0]+' '+p[1];
+  if(n===2)return d+'l0 0';
+  for(let i=2;i<n-2;i+=2)d+='Q'+p[i]+' '+p[i+1]+' '+r((p[i]+p[i+2])/2)+' '+r((p[i+1]+p[i+3])/2);
+  return d+'L'+p[n-2]+' '+p[n-1];
+}
+function inkEl(s,parent){
+  return S('path',{d:inkPath(s.p),stroke:INK_COL[s.c],'stroke-width':INK_W[s.c][s.w],'stroke-opacity':s.c===INK_HI?0.42:1},parent);
+}
+function inkDist(x,y,a,b,c,d){
+  const u=c-a,v=d-b,t=u||v?clamp(((x-a)*u+(y-b)*v)/(u*u+v*v),0,1):0;
+  return Math.hypot(x-a-t*u,y-b-t*v);
+}
+const Ink={
+  on:false,hid:false,erase:false,c:0,w:0,pages:Object.create(null),hist:Object.create(null),
+  cur:null,live:null,shown:null,penSeen:false,clearAt:0,warned:false,
+  pidOf(c){return c.el.dataset.id||'p'+(c.i+1);},
+  pid(){const c=App.ctx[App.i];return c?this.pidOf(c):'';},
+  list(pid){return this.pages[pid]||(this.pages[pid]=[]);},
+  count(){return Object.keys(this.pages).reduce((n,p)=>n+this.pages[p].length,0);},
+  load(){
+    try{const t=localStorage.getItem('polydiv-ink');if(t)this.pages=inkClean(JSON.parse(t).pages);}catch(e){console.warn('註記讀取失敗',e);}
+    const g=$('#ink');
+    g.addEventListener('pointerdown',e=>this.down(e));
+    g.addEventListener('pointermove',e=>this.move(e));
+    g.addEventListener('pointerup',e=>{if(this.cur&&e.pointerId===this.cur.id)this.end();});
+    g.addEventListener('pointercancel',e=>{if(this.cur&&e.pointerId===this.cur.id)this.end();});
+    $('#inkfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)this.importFile(f);});
+    this.paintBar();
+  },
+  save(){
+    try{localStorage.setItem('polydiv-ink',JSON.stringify({v:1,pages:this.pages}));this.warned=false;}
+    catch(e){if(!this.warned){this.warned=true;toast('⚠ 註記存不進瀏覽器，請按「更多 → 匯出註記檔」備份');}}
+  },
+  render(force){
+    const pid=this.pid();if(!force&&pid===this.shown)return;
+    if(this.cur&&this.cur.pid!==pid)this.end();
+    this.shown=pid;const g=$('#ink');g.textContent='';
+    (this.pages[pid]||[]).forEach(s=>{const el=inkEl(s,g);if(this.cur&&this.cur.s===s)this.cur.el=el;});
+    if(this.live&&this.live.pid===pid)this.live.el=inkEl(this.live.s,g);
+  },
+  xy(e){const r=$('#ink').getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*12800)/10,Math.round((e.clientY-r.top)/r.height*7200)/10];},
+  down(e){
+    if(!this.on||this.cur)return;
+    if(e.pointerType==='pen')this.penSeen=true;
+    if((this.penSeen&&e.pointerType==='touch')||e.button)return;
+    e.preventDefault();e.stopPropagation();
+    this.menu(false);
+    try{$('#ink').setPointerCapture(e.pointerId);}catch(_){}
+    $('#inkbar').classList.add('ghost');
+    const pid=this.pid(),[x,y]=this.xy(e);
+    if(this.erase){this.cur={id:e.pointerId,pid,er:true,lx:x,ly:y};this.rub(x,y);return;}
+    const s={c:this.c,w:this.w,p:[x,y]};
+    this.list(pid).push(s);
+    this.cur={id:e.pointerId,pid,s,el:inkEl(s,$('#ink'))};
+    Peer.send({t:'ink',a:'start',pid,c:s.c,w:s.w,x,y});
+  },
+  move(e){
+    const C=this.cur;if(!C||e.pointerId!==C.id)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[],add=[];
+    (evs.length?evs:[e]).forEach(ev=>{
+      const[x,y]=this.xy(ev);
+      if(C.er){const n=Math.ceil(Math.hypot(x-C.lx,y-C.ly)/6)||1;for(let i=1;i<=n;i++)this.rub(C.lx+(x-C.lx)*i/n,C.ly+(y-C.ly)*i/n);C.lx=x;C.ly=y;return;}
+      const p=C.s.p;if(Math.hypot(x-p[p.length-2],y-p[p.length-1])<1.5)return;
+      p.push(x,y);add.push(x,y);
+    });
+    if(add.length){C.el.setAttribute('d',inkPath(C.s.p));Peer.send({t:'ink',a:'pts',p:add});}
+  },
+  end(){
+    const C=this.cur;if(!C)return;this.cur=null;
+    $('#inkbar').classList.remove('ghost');
+    try{$('#ink').releasePointerCapture(C.id);}catch(_){}
+    if(!C.er){(this.hist[C.pid]||(this.hist[C.pid]=[])).push({t:'add',s:C.s});this.commit(C.pid);}
+  },
+  rub(x,y){
+    const pid=this.cur.pid,L=this.pages[pid];if(!L)return;
+    for(let i=L.length-1;i>=0;i--){
+      const s=L[i],p=s.p,th=INK_W[s.c][s.w]/2+10;let hit=p.length===2&&Math.hypot(x-p[0],y-p[1])<th;
+      for(let j=0;!hit&&j<p.length-2;j+=2)hit=inkDist(x,y,p[j],p[j+1],p[j+2],p[j+3])<th;
+      if(hit){L.splice(i,1);(this.hist[pid]||(this.hist[pid]=[])).push({t:'del',s,at:i});this.commit(pid);}
+    }
+  },
+  commit(pid){
+    if(this.pages[pid]&&!this.pages[pid].length)delete this.pages[pid];
+    this.save();
+    Peer.send({t:'ink',a:'page',pid,list:this.pages[pid]||[]});
+    if(pid===this.shown)this.render(true);
+  },
+  undo(){
+    const pid=this.pid(),a=(this.hist[pid]||[]).pop(),L=this.list(pid);
+    if(a&&a.t==='clear')this.pages[pid]=a.list;
+    else if(a&&a.t==='del')L.splice(Math.min(a.at,L.length),0,a.s);
+    else if(L.length){const i=a?L.indexOf(a.s):-1;L.splice(i<0?L.length-1:i,1);}
+    else{delete this.pages[pid];toast('這一頁沒有可以復原的動作');return;}
+    this.commit(pid);
+  },
+  clearPage(){
+    const pid=this.pid(),L=this.pages[pid];
+    if(!L||!L.length){toast('這一頁沒有註記');return;}
+    (this.hist[pid]||(this.hist[pid]=[])).push({t:'clear',list:L});
+    delete this.pages[pid];this.commit(pid);
+    toast('已清除這一頁（按「復原」可以救回來）');
+  },
+  clearAll(){
+    const b=$('#inkClearAll');
+    if(Date.now()-this.clearAt>4000){
+      this.clearAt=Date.now();b.textContent='再按一次確定清除';
+      setTimeout(()=>{b.textContent='清除整份';},4000);return;
+    }
+    const n=this.count();this.clearAt=0;b.textContent='清除整份';
+    this.pages=Object.create(null);this.hist=Object.create(null);this.save();
+    Peer.send({t:'ink',a:'all',pages:{}});this.render(true);this.menu(false);
+    toast('已清除整份的註記（共 '+n+' 筆）');
+  },
+  exportFile(){
+    const n=this.count();if(!n){toast('這份簡報還沒有註記');this.menu(false);return;}
+    const d=new Date(),pad=v=>String(v).padStart(2,'0');
+    const stamp=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+    const name=document.title.split('｜')[0].replace(/[\\/:*?"<>|]/g,'').trim()+'_註記_'+stamp+'.json';
+    const url=URL.createObjectURL(new Blob([JSON.stringify({deck:'polydiv',v:1,pages:this.pages})],{type:'application/json'}));
+    const a=E('a',{href:url,download:name},null,document.body);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    this.menu(false);toast('已匯出 '+n+' 筆註記（在瀏覽器的下載資料夾）');
+  },
+  importFile(f){
+    const R=new FileReader();
+    R.onerror=()=>toast('⚠ 讀不到這個檔案');
+    R.onload=()=>{
+      let o=null;try{o=JSON.parse(R.result);}catch(e){}
+      if(!o||!o.pages){toast('⚠ 這不是註記檔');return;}
+      if(o.deck!=='polydiv'){toast('⚠ 這是另一份簡報的註記檔，沒有匯入');return;}
+      const inc=inkClean(o.pages);let n=0;
+      for(const pid of Object.keys(inc)){
+        const L=this.list(pid),have=new Set(L.map(s=>JSON.stringify(s)));
+        inc[pid].forEach(s=>{if(!have.has(JSON.stringify(s))){L.push(s);n++;}});
+        if(!L.length)delete this.pages[pid];
+      }
+      this.save();Peer.send({t:'ink',a:'all',pages:this.pages});
+      this.setHide(false);this.render(true);
+      toast(n?'已匯入 '+n+' 筆註記':'這些註記都已經在了，沒有新增');
+    };
+    R.readAsText(f);
+  },
+  recv(m){
+    if(m.a==='start'){const s={c:clamp(m.c|0,0,INK_COL.length-1),w:m.w===1?1:0,p:[m.x,m.y]};this.live={pid:m.pid,s,el:m.pid===this.shown?inkEl(s,$('#ink')):null};}
+    else if(m.a==='pts'&&this.live){this.live.s.p.push(...m.p);if(this.live.el)this.live.el.setAttribute('d',inkPath(this.live.s.p));}
+    else if(m.a==='page'){const o=inkClean({[m.pid]:m.list});if(o[m.pid])this.pages[m.pid]=o[m.pid];else delete this.pages[m.pid];this.live=null;if(m.pid===this.shown)this.render(true);}
+    else if(m.a==='all'){this.pages=inkClean(m.pages);this.live=null;this.render(true);}
+    else if(m.a==='hide')this.setHide(m.on);
+  },
+  setOn(on){
+    if(on===this.on)return;
+    if(on&&App.laser)toggleLaser();
+    if(on&&this.hid){this.setHide(false);}
+    if(!on)this.end();
+    this.on=on;
+    $('#ink').classList.toggle('on',on);$('#inkbar').classList.toggle('show',on);$('#inkBtn').classList.toggle('on',on);
+    if(!on)this.menu(false);
+    toast(on?'畫筆：開啟（要操作圖上的滑桿，先按 D 關掉畫筆）':'畫筆：關閉（註記會留著）');
+  },
+  setErase(on){this.erase=on;$('#ink').classList.toggle('er',on);this.paintBar();},
+  setHide(on){
+    this.hid=on;$('#ink').classList.toggle('hid',on);$('#inkHide').textContent=on?'顯示註記':'隱藏註記';
+    Peer.send({t:'ink',a:'hide',on});
+  },
+  menu(on){$('#inkmenu').classList.toggle('show',on);},
+  paintBar(){
+    $$('#inkbar .ik-c').forEach((b,i)=>b.classList.toggle('sel',!this.erase&&i===this.c));
+    $$('#inkbar .ik-w').forEach((b,i)=>b.classList.toggle('sel',i===this.w));
+    $('#inkErase').classList.toggle('sel',this.erase);
+  },
+  cmd(name){
+    const m=name.match(/^ink-([cw])(\d)$/);
+    if(m){this[m[1]]=+m[2];this.setErase(false);return;}
+    switch(name){
+      case 'ink':this.setOn(!this.on);break;
+      case 'ink-erase':this.setErase(!this.erase);break;
+      case 'ink-undo':this.undo();break;
+      case 'ink-clear':this.clearPage();break;
+      case 'ink-more':this.menu(!$('#inkmenu').classList.contains('show'));break;
+      case 'ink-hide':this.setHide(!this.hid);this.menu(false);if(this.hid&&this.on)this.setOn(false);break;
+      case 'ink-export':this.exportFile();break;
+      case 'ink-import':this.menu(false);$('#inkfile').click();break;
+      case 'ink-flip':{const t=$('#inkbar').classList.toggle('top');$('#inkFlip').textContent=t?'工具列移到下方':'工具列移到上方';this.menu(false);break;}
+      case 'ink-clearall':this.clearAll();break;
+    }
+  }
+};
+
+/* ---------- 列印：每頁印最後一步和註記，印完還原 ---------- */
+const Print={
+  saved:null,
+  /* render 時可能會動滑桿，不能讓它同步到另一個視窗 */
+  each(fn){
+    const r=Peer.remote;Peer.remote=true;
+    App.ctx.forEach(c=>{
+      const was=c.el.classList.contains('active');c.el.classList.add('active');
+      try{fn(c);}catch(e){console.warn('列印：第'+(c.i+1)+'頁',e);}
+      if(!was)c.el.classList.remove('active');
+    });
+    Peer.remote=r;
+  },
+  before(){
+    if(this.saved)return;
+    Ink.end();
+    const saved=this.saved=new Map();
+    this.each(c=>{
+      saved.set(c,c.controls.map(t=>t.el&&t.el.type==='range'?t.v:null));
+      c.finish();setFrags(c,c.steps);c.render(c.steps,false);c.finish();
+      const L=Ink.hid?null:Ink.pages[Ink.pidOf(c)];
+      if(L){const g=S('svg',{class:'ink-print',viewBox:'0 0 1280 720'},c.el);L.forEach(s=>inkEl(s,g));}
+    });
+  },
+  after(){
+    const saved=this.saved;if(!saved)return;this.saved=null;
+    $$('.ink-print').forEach(e=>e.remove());
+    const cur=App.ctx[App.i];
+    this.each(c=>{
+      const k=c===cur?App.k:(+c.k||0);
+      c.finish();setFrags(c,k);c.render(k,false);c.finish();
+      saved.get(c).forEach((v,j)=>{if(v!=null)c.controls[j].set(v,true);});
+    });
+  }
+};
+
+/* ---------- 黑幕、雷射筆、全螢幕、覆蓋視窗 ---------- */
+function setBlack(on){App.black=on;$('#blackout').classList.toggle('show',on);Peer.send({t:'black',on});}
+function showLaser(on,x,y){const L=$('#laser'),deck=$('#deck');if(!on){L.style.display='none';return;}
+  const r=deck.getBoundingClientRect(),sr=$('#stage').getBoundingClientRect();L.style.display='block';L.style.left=(r.left-sr.left+x*r.width)+'px';L.style.top=(r.top-sr.top+y*r.height)+'px';}
+function toggleLaser(){if(!App.laser&&Ink.on)Ink.setOn(false);App.laser=!App.laser;$('#stage').classList.toggle('laser',App.laser);if(!App.laser){showLaser(false);Peer.send({t:'laser',on:false});}toast(App.laser?'雷射筆：開啟（再按 L 關閉）':'雷射筆：關閉');}
+function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){toast('此瀏覽器不支援全螢幕');}}
+function overlay(id,force){const o=$('#'+id),on=force!=null?force:!o.classList.contains('show');$$('.overlay').forEach(x=>x.classList.remove('show'));if(on){o.classList.add('show');if(id==='toc')buildTOC();}}
+function buildTOC(){
+  const b=$('#tocBody');b.innerHTML='';let part=null,list=null;
+  App.ctx.forEach(c=>{
+    const p=c.el.dataset.part||'';if(p!==part){part=p;E('div',{class:'toc-part'},p,b);list=E('div',{class:'toc-list'},null,b);}
+    const it=E('div',{class:'toc-item'+(c.i===App.i?' cur':'')},`<span>${c.i+1}</span>${c.el.dataset.title||''}`,list);
+    it.addEventListener('click',()=>{overlay('toc',false);show(c.i,0,c.i>App.i?'f':'b');});
+  });
+}
+function cmd(name){
+  if(name==='ink'||name.startsWith('ink-')){Ink.cmd(name);return;}
+  switch(name){
+    case 'print':window.print();break;
+    case 'next':next();break;case 'prev':prev();break;
+    case 'mode':setMode(App.mode==='teacher'?'student':'teacher');break;
+    case 'fs':toggleFS();break;case 'help':overlay('help');break;case 'toc':overlay('toc');break;
+    case 'timer':timerToggle();break;case 'timer-reset':timerReset();break;
+    case 'peer':Peer.open();break;case 'cd':toggleCD();break;
+    case 'font+':case 'font-':App.nfs=clamp(App.nfs+(name==='font+'?2:-2),12,30);$('#pNotes').style.setProperty('--nfs',App.nfs+'px');store.set('polydiv-nfs',App.nfs);break;
+  }
+}
+
+/* ---------- 鍵盤、滑鼠、觸控 ---------- */
+/* 中文輸入法（注音）開啟時 e.key 會是 Process，改用實體按鍵位置判斷 */
+const CODEKEY={Slash:'?',Period:'.',Space:' ',PageDown:'PageDown',PageUp:'PageUp',ArrowRight:'ArrowRight',ArrowLeft:'ArrowLeft',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',Home:'Home',End:'End',Escape:'Escape',Enter:'Enter',NumpadEnter:'Enter',Backspace:'Backspace'};
+function keyOf(e){
+  let k=e.key;
+  if(!k||k==='Process'||k==='Unidentified'){const c=e.code||'';k=CODEKEY[c]||(c.startsWith('Key')?c.slice(3).toLowerCase():c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')&&/\d$/.test(c)?c.slice(-1):'');}
+  return k;
+}
+function onKey(e){
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.code==='KeyZ'&&Ink.on){Ink.undo();e.preventDefault();return;}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=keyOf(e),t=e.target;
+  if(t&&t.tagName==='INPUT'&&t.type!=='range')return;
+  const ov=$('.overlay.show');
+  if(ov){if(k==='Escape'||k==='?'||k==='h'||k==='H'||k==='o'||k==='O'){overlay(ov.id,false);e.preventDefault();}return;}
+  if(/^[0-9]$/.test(k)){App.jump+=k;const j=$('#jump');j.textContent='跳到第 '+App.jump+' 頁（Enter 確定）';j.style.display='block';clearTimeout(j._h);j._h=setTimeout(()=>{App.jump='';j.style.display='none';},2500);e.preventDefault();return;}
+  if(k==='Enter'&&App.jump){const n=+App.jump-1;App.jump='';$('#jump').style.display='none';if(n>=0&&n<App.ctx.length)show(n,0,n>App.i?'f':'b');e.preventDefault();return;}
+  let used=true;
+  switch(k){
+    case 'ArrowRight':case 'ArrowDown':case 'PageDown':case 'Enter':case 'n':case 'N':next();break;
+    case ' ':if(e.shiftKey)prev();else next();break;
+    case 'ArrowLeft':case 'ArrowUp':case 'PageUp':case 'Backspace':prev();break;
+    case 'Home':show(0,0,'b');break;
+    case 'End':{const L=App.ctx.length-1;show(L,0,'f');break;}
+    case 't':case 'T':cmd('mode');break;
+    case 'f':case 'F':toggleFS();break;
+    case 'b':case 'B':case '.':setBlack(!App.black);break;
+    case 'Escape':if(App.black)setBlack(false);else if(App.laser)toggleLaser();else if(Ink.on)Ink.setOn(false);break;
+    case 'o':case 'O':overlay('toc');break;
+    case '?':case '/':case 'h':case 'H':overlay('help');break;
+    case 'l':case 'L':toggleLaser();break;
+    case 'd':case 'D':Ink.setOn(!Ink.on);break;
+    case 'e':case 'E':if(!Ink.on)Ink.setOn(true);Ink.setErase(!Ink.erase);break;
+    case 'z':case 'Z':if(Ink.on)Ink.undo();else used=false;break;
+    case 'c':case 'C':toggleCD();break;
+    case 'p':case 'P':Peer.open();break;
+    case 'r':case 'R':timerReset();break;
+    default:used=false;
+  }
+  if(used)e.preventDefault();
+}
+function showHint(ms){const h=$('#hint');h.classList.add('show');clearTimeout(h._h);h._h=setTimeout(()=>h.classList.remove('show'),ms||3500);}
+
+function boot(){
+  const slides=$$('#deck > section.slide');
+  App.ctx=slides.map((el,i)=>new Ctx(el,i));
+  App.ctx.forEach(c=>{
+    c.el.dataset.num=(c.i+1)+' / '+slides.length;
+    try{if(c.ctrl.init)c.ctrl.init(c);}catch(e){console.error('init 失敗：第'+(c.i+1)+'頁',e);}
+    /* 圖形區塊固定為圖形寬度，避免讀數文字變長變短時把圖形推來推去 */
+    $$('.pa',c.el).forEach(pa=>{if(pa.style.width)return;const w=Math.max(0,...$$('.pw,.mapbox',pa).map(e=>parseFloat(e.style.width)||0));if(w)pa.style.width=w+'px';});
+    c.frags=$$('[data-step],[data-hide]',c.el).filter(e=>!e.closest('aside.notes'));
+    const fm=Math.max(0,...c.frags.map(e=>Math.max(+e.dataset.step||0,+e.dataset.hide||0)));
+    const pm=Math.max(0,...c.plots.map(P=>Math.max(0,...P.layers.map(L=>Math.max(L.step,L.hide||0)))));
+    c.steps=Math.max(fm,pm,c.ctrl.steps||0);
+    c.labels=['',...(c.el.dataset.labels||'').split('|')].map((s,ix)=>ix?s:'');
+    c.labels=c.labels.slice(1);   // labels[k] = 第 k+1 步的名稱
+  });
+  const ok=renderMath(document.body);
+  if(!ok)setTimeout(()=>toast('⚠ 無法載入 KaTeX（未連網），數學式以簡易文字顯示'),800);
+  buildThumbs();
+  // data-goto
+  $$('[data-goto]').forEach(el=>el.addEventListener('click',()=>{const c=App.ctx.find(x=>x.el.dataset.id===el.dataset.goto);if(c)show(c.i,0,'f');}));
+  // 模式與起始頁
+  const qs=new URLSearchParams(location.search),hm=location.hash.match(/#\/(\d+)(?:\/(\d+))?/);
+  const nfs=+store.get('polydiv-nfs');if(nfs){App.nfs=nfs;$('#pNotes').style.setProperty('--nfs',nfs+'px');}
+  const m=qs.get('m')==='t'?'teacher':qs.get('m')==='s'?'student':(store.get('polydiv-mode')==='teacher'?'teacher':'student');
+  if(qs.get('peer')){Peer.w=window.opener;}
+  Ink.load();
+  setMode(m,true);
+  show(hm?+hm[1]-1:0,hm&&hm[2]?+hm[2]:0,null);
+  if(App.k===0){const c=App.ctx[App.i];applyStep(c,0,true);}
+  if(qs.get('peer')){Peer.remote=false;try{window.opener&&window.opener.postMessage({polydiv:1,t:'hello'},'*');}catch(e){}}
+  // 事件
+  document.addEventListener('keydown',onKey);
+  window.addEventListener('resize',fit);
+  window.addEventListener('beforeprint',()=>Print.before());
+  window.addEventListener('afterprint',()=>Print.after());
+  document.addEventListener('fullscreenchange',()=>setTimeout(fit,60));
+  $$('[data-cmd]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.blur();cmd(b.dataset.cmd);}));
+  $$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)overlay(o.id,false);}));
+  const stage=$('#stage');
+  stage.addEventListener('mousemove',e=>{
+    const r=stage.getBoundingClientRect();if(!Ink.on&&e.clientY>r.bottom-110)showHint(2500);
+    if(App.laser){const d=$('#deck').getBoundingClientRect(),x=(e.clientX-d.left)/d.width,y=(e.clientY-d.top)/d.height;showLaser(true,x,y);Peer.send({t:'laser',on:true,x,y});}
+  });
+  stage.addEventListener('mouseleave',()=>{if(App.laser){showLaser(false);Peer.send({t:'laser',on:false});}});
+  let sx=null,sy=null;
+  stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target.closest('input,button,.drag,.card,#inkbar'))return;sx=e.clientX;sy=e.clientY;});
+  stage.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?next():prev();}});
+  // 動畫迴圈
+  const loop=now=>{const c=App.ctx[App.i];if(c&&c.loops.length)c.loops.forEach(f=>{try{f(now);}catch(e){}});requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);
+  fit();showHint(6000);
+}
+window.addEventListener('DOMContentLoaded',boot);
+/* =====================================================================
+   各頁的圖形與動畫　（數學1 單元8 多項式的除法原理）
+   ===================================================================== */
+/* LaTeX 裡要用這個：num() 的減號是 U+2212，KaTeX 吃不下 */
+const tn=(v,d)=>String(+(+v).toFixed(d==null?2:d));
+const ptl=(P,x,y,name,o)=>{o=o||{};P.pt(x,y,{r:o.r||6,color:o.color||COL.black,step:o.step,hide:o.hide});
+  return P.lab(x,y,name,{dx:o.dx||0,dy:o.dy==null?-20:o.dy,at:o.at,fs:o.fs||18,color:o.lc||o.color||COL.black,cls:'bg',step:o.step,hide:o.hide});};
+
+/* ---------- 綜合除法表格：一格一格算 ----------
+   synth(c, 選擇器, 係數, 乘數 a, {levels:連續做幾層, labels:每層餘式旁的字, last:最後剩下的商旁的字, mark:要標紅的係數位置})
+   回傳 S：S.set(顯示到第幾層, 是否動畫)、S.replay() */
+function synth(c,sel,coefs,a,o){
+  o=o||{};const host=c.q(sel),L=o.levels||1,n=coefs.length;
+  const tb=E('table',{class:'syn'},null,host);
+  const sg=(v,first)=>first?String(v):(v<0?'-'+(-v):'+'+v);
+  const cell=(tr,txt,cls)=>{const td=E('td',{class:cls||''},null,tr);if(txt!=null)tex(td,txt);return td;};
+  const r0=E('tr',null,null,tb);
+  coefs.forEach((v,i)=>{const td=cell(r0,sg(v,i===0));if(o.mark&&o.mark.includes(i))td.style.color=COL.red;});
+  cell(r0,String(a),'mul');
+  const levels=[];let cur=coefs.slice();
+  for(let l=0;l<L;l++){
+    const m=cur.length,rp=E('tr',null,null,tb),rr=E('tr',null,null,tb),res=[],ev=[],cells=[];
+    const pc=[],rc=[];
+    for(let i=0;i<n;i++){
+      const ln=i<m?'ln':'';
+      if(i===0){const td=cell(rp,l===0?'+)':null,(ln+' op').trim());pc.push(null);}
+      else{const td=cell(rp,null,ln);pc.push(td);}
+      rc.push(cell(rr,null,i===m-1&&m>1?'rem':''));
+    }
+    cell(rp,null,'mul');const lb=cell(rr,null,'lab');if(o.labels&&o.labels[l])lb.textContent=o.labels[l];
+    for(let i=0;i<m;i++){
+      if(i===0){res.push(cur[0]);tex(rc[0],sg(cur[0],true));rc[0].classList.add('hid');ev.push(rc[0]);cells.push(rc[0]);}
+      else{const p=res[i-1]*a,s=cur[i]+p;res.push(s);
+        tex(pc[i],sg(p,false));pc[i].classList.add('hid');ev.push(pc[i]);cells.push(pc[i]);
+        tex(rc[i],sg(s,false));rc[i].classList.add('hid');ev.push(rc[i]);cells.push(rc[i]);}
+    }
+    if(o.colors){const cl=o.colors,c0=cl[l],c1=cl[l+1]||c0;pc.forEach(t=>{if(t)t.style.color=c0;});
+      rc.forEach((t,i)=>{if(i<m)t.style.color=i===m-1&&m>1?c0:c1;});lb.style.color=c0;lb.style.fontWeight='700';}
+    levels.push({ev,cells,lb});cur=res.slice(0,m-1);
+  }
+  if(o.last){const tr=E('tr',null,null,tb);const td=cell(tr,sg(cur[0],true),'hid');for(let i=1;i<n;i++)cell(tr,null);
+    const lb=cell(tr,null,'lab hid');lb.textContent=o.last;levels[L-1].fin=[td,lb];
+    if(o.colors){td.style.color=lb.style.color=o.colors[L];lb.style.fontWeight='700';}}
+  levels.forEach(v=>{if(v.lb.textContent)v.lb.classList.add('hid');v.ev.push(v.lb);v.cells.push(v.lb);
+    if(v.fin){v.ev.push(...v.fin);v.cells.push(...v.fin);}});
+  let shown=0,timers=[];
+  const clear=()=>{timers.forEach(clearTimeout);timers=[];tb.querySelectorAll('.hot').forEach(t=>t.classList.remove('hot'));};
+  const showLv=(l,on)=>levels[l].cells.forEach(t=>t.classList.toggle('hid',!on));
+  const play=l=>{showLv(l,false);levels[l].ev.forEach((t,j)=>timers.push(setTimeout(()=>{
+      tb.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));t.classList.remove('hid');
+      if(!t.classList.contains('lab'))t.classList.add('hot');},450+j*650)));
+    timers.push(setTimeout(()=>tb.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot')),450+levels[l].ev.length*650+400));};
+  const S={set(k,anim){clear();for(let l=0;l<L;l++)showLv(l,l<k);if(anim&&k>shown&&k>0)play(k-1);shown=k;},
+    replay(){if(!shown)return;clear();play(shown-1);}};
+  return S;
+}
+
+/* ---------- 封面：y = x^3 + 3x^2 - 4x - 12 ---------- */
+const CUB=x=>x*x*x+3*x*x-4*x-12;
+CTRL.cover={init(c){
+  const P=c.plot('.cv-plot',{w:560,h:400,xmin:-4.3,xmax:3.3,ymin:-22,ymax:14,grid:false,nums:false,ax:'rgba(255,255,255,.75)',xl:'',yl:'',cls:'dark'});
+  const cv=P.curve(CUB,{dom:[-4.3,3.1],color:'#ffffff',w:6});
+  const dot=S('circle',{r:8,fill:'#ffd166'},P.g);
+  [-3,-2,2].forEach(r=>P.pt(r,0,{r:8,color:'#ff9eb3',stroke:'none'}));
+  c.loop(now=>{const t=(now%7000)/7000,u=Math.min(1,t/0.75),x=-4.3+(3.1+4.3)*u;
+    cv.setAttribute('d',P.path(CUB,-4.3,x));dot.setAttribute('cx',P.X(x));dot.setAttribute('cy',P.Y(CUB(x)));});
+}};
+
+/* ---------- 綜合除法（重點頁）：3x^3-4x^2-2x+5 除以 x-2 ---------- */
+CTRL.synth={init(c){c.S=synth(c,'.sy1',[3,-4,-2,5],2,{labels:['← 餘式']});
+  const b=c.q('.sy1b');b.dataset.step='1';c.button(b,'▶ 一格一格算',()=>c.S.replay());},
+  step(c,k,anim){c.S.set(k>=1?1:0,anim&&k===1);}};
+
+/* ---------- 缺項補 0：x^4+2x^3+5x-7 除以 x+3 ---------- */
+CTRL.ex4={init(c){c.S=synth(c,'.sy4',[1,2,0,5,-7],-3,{labels:['← 餘式'],mark:[2]});
+  const b=c.q('.sy4b');b.dataset.step='2';c.button(b,'▶ 一格一格算',()=>c.S.replay());},
+  step(c,k,anim){c.S.set(k>=2?1:0,anim&&k===2);}};
+
+/* ---------- 連續綜合除法：x^3-x^2-x+1 以 x-2 ---------- */
+const LAYER=[COL.red,COL.blue,COL.green,COL.orange];
+CTRL.ex5={init(c){c.S=synth(c,'.sy5',[1,-1,-1,1],2,{levels:3,labels:['← d','← c','← b'],last:'← a',colors:LAYER});},
+  step(c,k,anim){c.S.set(Math.min(k,3),anim);}};
+
+CTRL.ex5c={init(c){const S=synth(c,'.sy5c',[1,-1,-1,1],2,{levels:3,labels:['← d','← c','← b'],last:'← a',colors:LAYER});S.set(3,false);}};
+/* 為什麼要寫成 (x-2) 的多項式：曲線、y=3、y=3+7(x-2)、再加 5(x-2)^2；拖 x、以 (2,3) 為中心放大 */
+const tn5=(v,d)=>String(+(+v).toFixed(d==null?2:d));
+CTRL.ex5e={init(c){
+  const f=x=>x*x*x-x*x-x+1,L1=x=>3+7*(x-2),L2=x=>L1(x)+5*(x-2)*(x-2);
+  const V={xmin:0.4,xmax:3.1,ymin:-3,ymax:17};
+  const P=c.plot('.e5e-plot',Object.assign({w:460,h:330,gx:.5,gy:2,tx:1,ty:4,fs:14},V));
+  const cf=P.curve(f,{color:COL.black,w:4.5});
+  const c0=P.curve(()=>3,{color:COL.red,w:3,dash:'8 6',step:1});
+  const c1=P.curve(L1,{color:COL.blue,w:3.5,step:2});
+  const c2=P.curve(L2,{color:COL.green,w:3.5,dash:'10 7',step:3});
+  const gap=P.seg(0,0,0,0,{color:COL.gold,w:6,step:4});
+  const pL=P.pt(2,3,{r:4.5,color:COL.blue,step:4}),pF=P.pt(2,3,{r:4.5,color:COL.black,step:4});
+  const p0=P.pt(2,3,{r:7,color:COL.red,step:1});
+  const l0=P.lab(2,3,'$(2,3)$',{at:'l',fs:17,color:COL.red,cls:'bg',step:1});
+  const st={x:2.5,z:1},rd=c.q('.e5e-read');
+  const upd=()=>{const {x,z}=st,u=1-1/z,cx=(V.xmin+V.xmax)/2,cy=(V.ymin+V.ymax)/2,
+      Cx=cx+(2-cx)*u,Cy=cy+(3-cy)*u,wx=(V.xmax-V.xmin)/z/2,wy=(V.ymax-V.ymin)/z/2,gx=niceStep(2*wx/6),gy=niceStep(2*wy/6);
+    Object.assign(P.o,{xmin:Cx-wx,xmax:Cx+wx,ymin:Cy-wy,ymax:Cy+wy,gx,gy,tx:gx*2,ty:gy*2});P.frame();
+    for(const cc of [c0,c1,c2,cf])P.update(cc,null,[P.o.xmin,P.o.xmax]);
+    P.move(p0,2,3);P.place(l0,2,3,{dx:12,dy:18});
+    P.setSeg(gap,x,L1(x),x,f(x));P.move(pL,x,L1(x));P.move(pF,x,f(x));
+    const t=x-2,s=v=>tn5(v,6);
+    rd.innerHTML=`${'$'}{\\color{#1f6fd1}7(x-2)}=${s(7*t)}$，${'$'}{\\color{#2a9d5c}5(x-2)^2}=${s(5*t*t)}$，${'$'}{\\color{#e07b00}(x-2)^3}=${s(t*t*t)}$<br>（$x-2=${s(t)}$）金色差距 $=${s(5*t*t+t*t*t)}$`;
+    renderMath(rd);};
+  c.sX=c.slider('.e5e-ctl',{label:'x',min:1.5,max:2.5,step:0.01,value:2.5,fmt:v=>tn5(v)},v=>{st.x=v;upd();});
+  c.sZ=c.slider('.e5e-ctl',{label:'放大',min:1,max:8,step:0.5,value:1,fmt:v=>'×'+tn5(v)},v=>{st.z=v;upd();});
+  upd();
+},step(c,k,anim){
+  if(k<4){c.sX.set(2.5,true);c.sZ.set(1,true);return;}
+  if(k===4&&anim){slideTo5(c,c.sX,2.3);slideTo5(c,c.sZ,3);return;}
+  if(!anim){c.sX.set(2.3,true);c.sZ.set(3,true);}
+}};
+function slideTo5(c,ctl,v){const v0=ctl.v;c.tween(1400,u=>ctl.set(+(v0+(v-v0)*u).toFixed(3),true));}
+CTRL.ex5d={init(c){c.S=synth(c,'.sy5d',[1,-1,-1,1],2,{levels:3,labels:['← d','← c','← b'],last:'← a',colors:LAYER});},
+  step(c,k,anim){c.S.set(Math.min(k,3),anim);}};
+
+/* ---------- 餘式定理：x^4-5x+3 除以 x-2（直接顯示） ---------- */
+CTRL.remthm={init(c){c.S=synth(c,'.syr',[1,0,0,-5,3],2,{labels:['← 餘式']});c.S.set(1,false);}};
+
+/* ---------- f(3)：123x^4-389x^3+68x^2-32x-19 ---------- */
+CTRL.ex7={init(c){c.S=synth(c,'.sy7',[123,-389,68,-32,-19],3,{labels:['← f(3)']});
+  const b=c.q('.sy7b');b.dataset.step='2';c.button(b,'▶ 一格一格算',()=>c.S.replay());},
+  step(c,k,anim){c.S.set(k>=2?1:0,anim&&k===2);}};
+
+/* ---------- 被擦掉的常數項：x^3+3x^2-4x-12 除以 x-2 ---------- */
+CTRL.ex11={init(c){c.S=synth(c,'.sy11',[1,3,-4,-12],2,{labels:['← 整除']});
+  const P=c.plot('.e11',{w:360,h:380,xmin:-4.4,xmax:3.2,ymin:-20,ymax:12,gx:1,gy:4,tx:1,ty:4,fs:12});
+  P.curve(CUB,{dom:[-4.4,3.05],color:COL.blue,w:4});
+  P.lab(-4.2,10,'$y=x^3+3x^2-4x-12$',{at:'l',fs:15,color:COL.blue,cls:'bg'});
+  ptl(P,2,0,'$2$',{dx:12,dy:18,color:COL.red,step:2});
+  ptl(P,-2,0,'$-2$',{dx:4,dy:-18,color:COL.red,step:4});ptl(P,-3,0,'$-3$',{dx:-8,dy:18,color:COL.red,step:4});},
+  step(c,k,anim){c.S.set(k>=3?1:0,anim&&k===3);}};
+
+/* ---------- 除以 (x-1)(x-2) 的餘式：曲線與餘式直線在 x=1、2 相交 ---------- */
+CTRL.ex8={init(c){
+  const f=x=>x*(x-1)*(x-2)-2*x+8;
+  const P=c.plot('.e8',{w:360,h:360,xmin:-0.7,xmax:3.3,ymin:-1,ymax:11,gx:.5,gy:1,tx:1,ty:2,fs:13});
+  P.curve(f,{dom:[-0.7,3.3],color:COL.blue,w:4});P.lab(3.2,9.4,'$y=f(x)$',{at:'r',fs:16,color:COL.blue,cls:'bg'});
+  P.line(2,1,-8,{color:COL.red,w:3.4,dash:'8 6',step:3});P.lab(0.1,8.4,'$y=-2x+8$',{dx:12,at:'l',fs:16,color:COL.red,cls:'bg',step:3});
+  P.seg(1,0,1,6,{color:COL.gray,w:2,dash:'4 5',step:2});P.seg(2,0,2,4,{color:COL.gray,w:2,dash:'4 5',step:2});
+  ptl(P,1,6,'$(1,6)$',{dx:-30,dy:-10,color:COL.orange,step:2});ptl(P,2,4,'$(2,4)$',{dx:30,dy:-12,color:COL.orange,step:2});
+}};
+
+/* ---------- 判定因式：f(x)=2x^4-x^3-2x+1 ---------- */
+CTRL.ex9={init(c){
+  const f=x=>2*x**4-x**3-2*x+1;
+  const P=c.plot('.e9',{w:360,h:360,xmin:-1.3,xmax:1.7,ymin:-1,ymax:4,gx:.5,gy:.5,tx:.5,ty:1,fs:13});
+  P.curve(f,{dom:[-1.3,1.7],color:COL.blue,w:4});P.lab(-0.75,3.7,'$y=f(x)$',{at:'l',fs:16,color:COL.blue,cls:'bg'});
+  P.lab(-1.25,3.2,'$f(-1)=6$（在圖外）',{at:'l',fs:15,color:COL.red,cls:'bg',step:1});
+  ptl(P,1,0,'$x=1$',{dx:14,dy:18,color:COL.green,step:2});
+  ptl(P,0.5,0,'$x=\\dfrac12$',{dx:-6,dy:22,color:COL.green,step:3});
+}};
+
+/* ---------- 由函數值求三次多項式 ---------- */
+CTRL.ex10={init(c){
+  const f=x=>2*x**3-11*x**2+19*x-10;
+  const P=c.plot('.e10',{w:360,h:380,xmin:-0.3,xmax:4.4,ymin:-4,ymax:20,gx:.5,gy:2,tx:1,ty:4,fs:13});
+  P.curve(f,{dom:[0.25,4.22],color:COL.blue,w:4,step:4});P.lab(3.7,12,'$y=f(x)$',{at:'r',fs:16,color:COL.blue,cls:'bg',step:4});
+  ptl(P,1,0,'$(1,0)$',{dx:-10,dy:18});ptl(P,2,0,'$(2,0)$',{dx:-6,dy:-18});
+  ptl(P,3,2,'$(3,2)$',{dx:-30,dy:-6,color:COL.orange});ptl(P,4,18,'$(4,18)$',{dx:-36,color:COL.orange});
+  ptl(P,2.5,0,'$\\dfrac52$',{dy:22,color:COL.green,step:4});
+}};
+</script>
+</body>
+</html>
